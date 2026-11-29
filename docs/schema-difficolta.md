@@ -58,7 +58,7 @@ Prima della sfida un messaggio avvisa che da ora **arriverà molta più gente**.
 Ogni "AVVIA" fa giocare **3 giorni** (un round), poi si torna al gestionale (risultati, poi EVENTI). Le novità arrivano sempre all'inizio di un turno.
 
 **Il magazzino è sempre automatico:** ogni notte il fornitore riempie il congelatore (il camioncino arriva e scarica, come prima), quindi non ci sono regole sul riordino. Non ci sono nemmeno le regole su "ieri".
-**Regole:** al massimo **10** (prima erano 6), così c'è posto per meteo, weekend, temperatura, gara, turisti e prezzo anche quando la stazione meteo è rotta.
+**Regole:** al massimo **10**.
 
 ### La progressione giorno per giorno
 
@@ -66,14 +66,14 @@ Ogni "AVVIA" fa giocare **3 giorni** (un round), poi si torna al gestionale (ris
 |---|---|---|---|---|
 | **1–3** | 1 · ☁️ Meteo | Regole sul meteo: SE meteo è… ALLORA 🍦 produci… (arriva molta più gente che nella prova) | — | — |
 | **4–6** | 2 · 📅 Weekend | SE oggi è weekend · ALLORA ➕ produci in più / ➖ produci in meno | — | — |
-| **7–9** | 3 · 🌡️ Temperatura | SE temperatura > / < … (esempio: > 30 °C → ➕ 4) | 🏅 gara (giorno 13) | — |
-| **10–12** | 4 · 🏷️ Prezzo | Selettore "Prezzo del gelato in Einaudi" e ALLORA metti il prezzo a… | 🆚 concorrenza (dal giorno 14) | — |
-| **13–15** | 4 · 🏷️ Prezzo | — | 🚌 turisti (dal giorno 14) | **13** gara · **14** apre la Rivale, primo pullman |
-| **16–18** | 4 · 🏷️ Prezzo | — | — | **17** pullman |
-| **19–21** | 4 · 🏷️ Prezzo | — | 🕵️ controllo ASL (giorno 24) | **20** pullman · **21** primo giorno che conta per l'ASL |
-| **22–24** | 5 · 📡💥 Stazione meteo rotta | Niente più previsioni | — | **22–23** contano per l'ASL · **23** pullman · **24** controllo ASL |
-| **25–27** | 5 · 📡💥 Stazione meteo rotta | — | — | **26** pullman |
-| **28–30** | 5 · 📡💥 Stazione meteo rotta | — | — | **29** pullman · fine e classifica |
+| **7–9** | 3 · 🌡️ Temperatura | SE temperatura > / < … (esempio: > 30 °C → ➕ 4) | 🏅 gara (giorno 25) | — |
+| **10–12** | 4 · 🏷️ Prezzo | Selettore "Prezzo del gelato in Einaudi" e ALLORA metti il prezzo a… | — | — |
+| **13–15** | 4 · 🏷️ Prezzo | — | 🆚 concorrenza (dal giorno 17) | — |
+| **16–18** | 4 · 🏷️ Prezzo | — | 🚌 turisti (dal giorno 17) | **17** apre la Rivale e arriva il primo pullman |
+| **19–21** | 4 · 🏷️ Prezzo | — | 🕵️ controllo ASL (giorno 24) | **20** pullman |
+| **22–24** | 4 · 🏷️ Prezzo | — | — | **22–23** contano per l'ASL · **23** pullman · **24** controllo ASL |
+| **25–27** | 4 · 🏷️ Prezzo | — | — | **25** gara · **26** pullman |
+| **28–30** | 5 · 📡💥 Stazione meteo rotta | Niente più previsioni (solo questi 3 giorni) | — | **29** pullman · fine e classifica |
 
 La moneta del gioco è l'**Einaudi**. Il simbolo è una moneta d'oro con la sagoma del Tempio della Consolazione di Todi e viene presentato nel primo messaggio del tutorial.
 
@@ -95,12 +95,12 @@ Ogni evento è **annunciato nel gestionale**, all'inizio di un turno, e accade *
 
 | Annuncio (gestionale del giorno) | Materia | Evento | Quando | Effetto nel gioco |
 |---|---|---|---|---|
-| **7** | 🏃 Educazione fisica | Giochi studenteschi: gara a Todi | giorno **13** | clienti ×1,6 · blocco **SE 🏅 oggi c'è la gara** · in 3D la corsa con l'arco a scacchi e il cartellone "Giochi Studenteschi" |
-| **10** | 📈 Economia politica | Apre la Gelateria Rivale (cono a 2,50) | dal giorno **14** | oltre 2,50 si perdono molti clienti · chiosco con il cartellone "Gelati più buoni!" |
-| **13** | 🇬🇧🇫🇷 Inglese e Francese | Arrivano i turisti col pullman | giorni **14, 17, 20, 23, 26, 29** | +9 clienti circa · fumetti con le bandiere · blocco **SE 🚌 oggi arrivano i turisti** |
-| **19** | ⚖️ Diritto | Controllo dell'ASL sugli sprechi | giorno **24** | se nei 3 giorni prima (21, 22, 23) si buttano **più di 8 coni**, **multa di 25** |
+| **7** | 🏃 Educazione fisica | Giochi studenteschi: gara a Todi | giorno **25** | clienti ×1,6 · blocco **SE 🏅 oggi c'è la gara** · in 3D la corsa con l'arco a scacchi e il cartellone "Giochi Studenteschi" |
+| **13** | 📈 Economia politica | Apre la Gelateria Rivale (cono a 2,50) | dal giorno **17** | oltre 2,50 si perdono molti clienti · chiosco con il cartellone "Gelati più buoni!" |
+| **16** | 🇬🇧🇫🇷 Inglese e Francese | Arrivano i turisti col pullman | giorni **17, 20, 23, 26, 29** | +9 clienti circa · fumetti con le bandiere · blocco **SE 🚌 oggi arrivano i turisti** |
+| **19** | ⚖️ Diritto | Controllo dell'ASL sugli sprechi | giorno **24** | si sommano i coni buttati nei 2 giorni prima (**22 e 23**): se in tutto sono **più di 8**, **multa di 25** (es. 5 + 4 = 9 → multa; 3 + 4 = 7 → niente multa) |
 
-Soglia dell'ASL: un giocatore attento butta 2–3 coni in quei 3 giorni, uno che produce troppo (es. sole 35, nuvoloso 22, pioggia 12) ne butta circa 9 e prende la multa.
+Soglia dell'ASL: un giocatore attento butta circa 2 coni nei giorni 22 e 23, uno che produce troppo (es. sole 35, nuvoloso 22, pioggia 12) ne butta circa 9 e prende la multa.
 
 ## 5. Come conta il robot: il meteo dà la base, le altre regole la correggono
 

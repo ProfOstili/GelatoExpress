@@ -808,11 +808,11 @@ const CONFIG = {
     { giorni:3, cond:['temp'], azioni:[], auto:true, previsioni:true, titolo:'🌡️ La temperatura',
       testo:'Novità: la <b>temperatura</b>! Più fa caldo, più clienti arrivano: sopra i 30 °C servono <b>più coni</b>. Il meteo dà la base, la temperatura la corregge.',
       esempio:{ c:'temp', op:'>', cv:30, a:'piu', av:4 } },
-    { giorni:12, cond:[], azioni:['prezzo'], auto:true, previsioni:true, titolo:'🏷️ Il prezzo',
+    { giorni:18, cond:[], azioni:['prezzo'], auto:true, previsioni:true, titolo:'🏷️ Il prezzo',
       testo:'Novità: puoi cambiare il <b>prezzo</b> del cono (di solito 2,50<i class="ei"></i>). Più caro = più guadagno a cono, ma meno clienti!',
       esempio:{ c:'temp', op:'>', cv:30, a:'prezzo', av:3 } },
-    { giorni:9, cond:[], azioni:[], auto:true, previsioni:false, titolo:'📡💥 La stazione meteo è rotta',
-      testo:'Ultima fase, 9 giorni: la stazione meteo si è <b>rotta</b> e non vedi più le previsioni. Il tuo programma deve funzionare con <b>qualsiasi</b> tempo!' }
+    { giorni:3, cond:[], azioni:[], auto:true, previsioni:false, titolo:'📡💥 La stazione meteo è rotta',
+      testo:'Ultimi 3 giorni: la stazione meteo si è <b>rotta</b> e non vedi più le previsioni. Il tuo programma deve funzionare con <b>qualsiasi</b> tempo!' }
   ],
 
   turno: 3,                 // ogni "AVVIA" fa giocare 3 giorni, poi si torna al gestionale
@@ -820,10 +820,10 @@ const CONFIG = {
   // GLI EVENTI DELLE ALTRE MATERIE DEL CORSO SIA: vengono annunciati nel gestionale all'inizio del turno che comincia
   // il giorno "annuncio", e accadono sempre DOPO (così il giocatore fa in tempo a scrivere le regole).
   eventi: {
-    gara:        { annuncio:7,  giorno:13, molt:1.6 },                          // 🏅 Educazione fisica: più clienti
-    concorrenza: { annuncio:10, da:14, prezzo:2.5, sensibilita:0.6 },           // 🆚 Economia politica: oltre 2,50 si perdono clienti
-    turisti:     { annuncio:13, giorni:[14,17,20,23,26,29], extra:9 },         // 🚌 Inglese e Francese: il pullman dei turisti
-    asl:         { annuncio:19, giorno:24, giorni:3, soglia:8, multa:25 }      // 🕵️ Diritto: più di 8 coni buttati nei 3 giorni prima del controllo = multa
+    gara:        { annuncio:7,  giorno:25, molt:1.6 },                          // 🏅 Educazione fisica: più clienti
+    concorrenza: { annuncio:13, da:17, prezzo:2.5, sensibilita:0.6 },           // 🆚 Economia politica: oltre 2,50 si perdono clienti
+    turisti:     { annuncio:16, giorni:[17,20,23,26,29], extra:9 },         // 🚌 Inglese e Francese: il pullman dei turisti
+    asl:         { annuncio:19, giorno:24, giorni:2, soglia:8, multa:25 }      // 🕵️ Diritto: più di 8 coni buttati in tutto nei 2 giorni prima del controllo = multa
   },
 
   // tutorial: 3 giorni con meteo noto e un numero fisso di clienti (niente affitto: si impara solo a usare le regole)
@@ -1106,7 +1106,7 @@ function analizza(sim){
   const asl = G.find(d => d.asl && d.multa);
   if(asl){
     out.push({ peso: T.cMulta + 200, ic:'⚖️', tema:'legge',
-      t:`Controllo ASL: ${asl.buttatiASL} coni buttati in ${CONFIG.eventi.asl.giorni} giorni e una multa di ${eur(T.cMulta)}!`,
+      t:`Controllo ASL: ${asl.buttatiASL} coni buttati nei giorni ${giorniASL()} e una multa di ${eur(T.cMulta)}!`,
       x:`L'ASL multa chi spreca troppo cibo: il massimo era ${CONFIG.eventi.asl.soglia} coni.`,
       fix:'🔧 Nei giorni prima del controllo produci un po\' meno, soprattutto quando piove o è nuvoloso.' });
   }
@@ -1365,7 +1365,7 @@ function avvisiHTML(oggi){
     if(prossimi.length) r.push(`<div class="avviso"><span class="ic">🚌</span><div><b>Pullman di turisti</b> ${bandiera('gb')} ${bandiera('fr')}: giorni ${prossimi.join(', ')}<br><small>Più clienti! Puoi usare la regola SE 🚌 oggi arrivano i turisti.</small></div><span class="conta">${prossimi[0] - oggi}<small>${(prossimi[0] - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`);
   }
   if(eventoNoto('asl', oggi) && EV.asl.giorno >= oggi)
-    r.push(`<div class="avviso"><span class="ic">🕵️</span><div><b>Controllo ASL</b>: ${traGiorni(EV.asl.giorno, oggi)} · giorno ${EV.asl.giorno}<br><small>Controlla gli <b>sprechi</b>: se nei ${EV.asl.giorni} giorni prima (${EV.asl.giorno-3}, ${EV.asl.giorno-2}, ${EV.asl.giorno-1}) butti più di ${EV.asl.soglia} coni, multa di ${eur(EV.asl.multa)}!</small></div><span class="conta">${EV.asl.giorno - oggi}<small>${(EV.asl.giorno - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`);
+    r.push(`<div class="avviso"><span class="ic">🕵️</span><div><b>Controllo ASL</b>: ${traGiorni(EV.asl.giorno, oggi)} · giorno ${EV.asl.giorno}<br><small>Controlla gli <b>sprechi</b>: se sommando i coni buttati nei giorni ${giorniASL()} superi ${EV.asl.soglia}, multa di ${eur(EV.asl.multa)}!</small></div><span class="conta">${EV.asl.giorno - oggi}<small>${(EV.asl.giorno - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`);
   return r.length ? `<div class="avvisi"><div class="hint">📣 Avvisi</div>${r.join('')}</div>` : '';
 }
 // cosa si mostra nella simulazione: la temperatura, il magazzino, il prezzo… solo quando servono
@@ -2474,7 +2474,8 @@ const ANNUNCI = {
     <div class="materia"><h4>🗣️ Inglese e Francese al SIA</h4><p>Al SIA si studiano <b>due lingue straniere</b>: servono per parlare con clienti e aziende di tutto il mondo. <i>Hello! = Ciao! · Bonjour! = Buongiorno!</i></p></div>`,
   asl: oggi => `<div class="ic">📣🕵️</div><h3>Arriva il controllo dell'ASL!</h3>
     <p>${maiuscola(traGiorni(EV.asl.giorno, oggi))} (il giorno ${EV.asl.giorno}) arriva l'ispettore dell'<b>ASL</b> (Azienda Sanitaria Locale) a controllare gli <b>sprechi di cibo</b>.</p>
-    <p>Guarderà quanti coni hai <b>buttato</b> nei ${EV.asl.giorni} giorni prima del controllo (giorni ${EV.asl.giorno-3}, ${EV.asl.giorno-2} e ${EV.asl.giorno-1}). Se sono <b>più di ${EV.asl.soglia}</b>, ti dà una <b>multa di ${eur(EV.asl.multa)}</b>!</p>
+    <p>Guarderà i coni che hai <b>buttato</b> nei <b>${EV.asl.giorni} giorni prima</b> del controllo, cioè i giorni <b>${giorniASL()}</b>, e li <b>somma</b>.</p>
+    <p>Se in tutto sono <b>più di ${EV.asl.soglia} coni</b>, ti dà una <b>multa di ${eur(EV.asl.multa)}</b>!<br><small>Esempio: giorno ${EV.asl.giorno-2} buttati 5 coni, giorno ${EV.asl.giorno-1} buttati 4 → 5 + 4 = 9, più di ${EV.asl.soglia}: multa! Con 3 + 4 = 7 invece niente multa.</small></p>
     <p>Consiglio: in quei giorni prepara i coni giusti, senza esagerare.</p>
     <div class="materia"><h4>⚖️ Diritto al SIA</h4><p>Si studiano le <b>leggi</b>: le regole che valgono per tutti, anche per le aziende (igiene, contratti, lavoro). Il tuo robot segue le tue regole… ma la gelateria deve seguire anche quelle della legge!</p></div>`
 };
@@ -2491,12 +2492,13 @@ async function eventiDelGiorno(d){
   if(d.gara) toast('🏅 Oggi c\'è la gara a Todi: arrivano atleti e tifosi!', 3200);
   if(d.n === EV.concorrenza.da) toast(`🆚 Oggi apre la Gelateria Rivale: cono a ${eur(EV.concorrenza.prezzo,2)}`, 3200);
   if(d.turisti) toast(`🚌 Arriva un pullman di turisti! ${bandiera('gb')} Hello! ${bandiera('fr')} Bonjour!`, 3200);
-  if(d.asl) toast(d.multa ? `🕵️❌ Controllo ASL: ${d.buttatiASL} coni buttati in ${EV.asl.giorni} giorni, multa di ${eur(d.multa)}!` : '🕵️✅ Controllo ASL: pochi sprechi, tutto in regola!', 3600);
+  if(d.asl) toast(d.multa ? `🕵️❌ Controllo ASL: ${d.buttatiASL} coni buttati nei giorni ${giorniASL()}, multa di ${eur(d.multa)}!` : '🕵️✅ Controllo ASL: pochi sprechi, tutto in regola!', 3600);
 }
 // il risultato del controllo ASL, nel riepilogo della fase
+const giorniASL = () => { const g = Array.from({ length: EV.asl.giorni }, (_, i) => EV.asl.giorno - EV.asl.giorni + i); return g.length > 1 ? g.slice(0, -1).join(', ') + ' e ' + g[g.length-1] : String(g[0]); };
 const esitoASL = giorni => { const d = giorni.find(x => x.asl); if(!d) return '';
-  return d.multa ? `<div class="avviso" style="margin-top:10px"><span class="ic">🕵️</span><div><b>Controllo ASL: troppi sprechi!</b><br><small>Nei ${EV.asl.giorni} giorni prima del controllo hai buttato ${d.buttatiASL} coni (il massimo era ${EV.asl.soglia}): multa di ${eur(d.multa)}.</small></div></div>`
-    : `<div class="avviso" style="margin-top:10px"><span class="ic">🕵️</span><div><b>Controllo ASL: tutto in regola!</b><br><small>Nei ${EV.asl.giorni} giorni prima del controllo hai buttato solo ${d.buttatiASL} coni: niente multa.</small></div></div>`; };
+  return d.multa ? `<div class="avviso" style="margin-top:10px"><span class="ic">🕵️</span><div><b>Controllo ASL: troppi sprechi!</b><br><small>Nei giorni ${giorniASL()} hai buttato in tutto ${d.buttatiASL} coni, più di ${EV.asl.soglia}: multa di ${eur(d.multa)}.</small></div></div>`
+    : `<div class="avviso" style="margin-top:10px"><span class="ic">🕵️</span><div><b>Controllo ASL: tutto in regola!</b><br><small>Nei giorni ${giorniASL()} hai buttato in tutto ${d.buttatiASL} coni (il massimo è ${EV.asl.soglia}): niente multa.</small></div></div>`; };
 // la pillola sopra la scena: il prossimo evento con il conto alla rovescia
 function aggiornaPillEvento(n){
   const el = $('#s-evento'), fs = $('#f-evento');
