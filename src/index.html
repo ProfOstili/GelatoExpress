@@ -822,7 +822,7 @@ const CONFIG = {
   eventi: {
     gara:        { annuncio:7,  giorno:25, molt:1.6 },                          // 🏅 Educazione fisica: più clienti
     concorrenza: { annuncio:13, da:17, prezzo:2.5, sensibilita:0.6 },           // 🆚 Economia politica: oltre 2,50 si perdono clienti
-    turisti:     { annuncio:16, giorni:[17,20,23,26,29], extra:9 },         // 🚌 Inglese e Francese: il pullman dei turisti
+    turisti:     { annuncio:16, giorni:[17,20,26,29], extra:9 },         // 🚌 Inglese e Francese: il pullman dei turisti
     asl:         { annuncio:19, giorno:24, giorni:2, soglia:8, multa:25 }      // 🕵️ Diritto: più di 8 coni buttati in tutto nei 2 giorni prima del controllo = multa
   },
 
@@ -1553,7 +1553,7 @@ $('#btn-run').onclick = async ()=>{
 // Il primo passo del gestionale è diviso in tre parti: A guarda il meteo · B decidi cosa fare · C insegna al robot
 const TUT = [
   { target:{ c:'meteo', cv:'sole', a:'produci', av:15 },
-    decidi: freccia => `☀️ SOLE = ${freccia('su')} CLIENTI`,
+    decidi: () => `☀️ SOLE = tra 20 e 30 CLIENTI`,
     check(d, prog){ const ok = d.fired.some(i=>prog.regole[i].c==='meteo' && prog.regole[i].cv==='sole');
       if(!ok) return 'Manca la regola SE ☁️ meteo è ☀️ sole. Premi ➕ Aggiungi regola (o ✨ Aiutami).';
       if(d.obiettivo < 10) return 'La regola c\'è, ma i coni sono pochi: prova 15 coni!';

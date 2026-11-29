@@ -71,7 +71,7 @@ Ogni "AVVIA" fa giocare **3 giorni** (un round), poi si torna al gestionale (ris
 | **13–15** | 4 · 🏷️ Prezzo | — | 🆚 concorrenza (dal giorno 17) | — |
 | **16–18** | 4 · 🏷️ Prezzo | — | 🚌 turisti (dal giorno 17) | **17** apre la Rivale e arriva il primo pullman |
 | **19–21** | 4 · 🏷️ Prezzo | — | 🕵️ controllo ASL (giorno 24) | **20** pullman |
-| **22–24** | 4 · 🏷️ Prezzo | — | — | **22–23** contano per l'ASL · **23** pullman · **24** controllo ASL |
+| **22–24** | 4 · 🏷️ Prezzo | — | — | **22–23** contano per l'ASL · **24** controllo ASL |
 | **25–27** | 4 · 🏷️ Prezzo | — | — | **25** gara · **26** pullman |
 | **28–30** | 5 · 📡💥 Stazione meteo rotta | Niente più previsioni (solo questi 3 giorni) | — | **29** pullman · fine e classifica |
 
@@ -97,7 +97,7 @@ Ogni evento è **annunciato nel gestionale**, all'inizio di un turno, e accade *
 |---|---|---|---|---|
 | **7** | 🏃 Educazione fisica | Giochi studenteschi: gara a Todi | giorno **25** | clienti ×1,6 · blocco **SE 🏅 oggi c'è la gara** · in 3D la corsa con l'arco a scacchi e il cartellone "Giochi Studenteschi" |
 | **13** | 📈 Economia politica | Apre la Gelateria Rivale (cono a 2,50) | dal giorno **17** | oltre 2,50 si perdono molti clienti · chiosco con il cartellone "Gelati più buoni!" |
-| **16** | 🇬🇧🇫🇷 Inglese e Francese | Arrivano i turisti col pullman | giorni **17, 20, 23, 26, 29** | +9 clienti circa · fumetti con le bandiere · blocco **SE 🚌 oggi arrivano i turisti** |
+| **16** | 🇬🇧🇫🇷 Inglese e Francese | Arrivano i turisti col pullman | giorni **17, 20, 26, 29** | +9 clienti circa · fumetti con le bandiere · blocco **SE 🚌 oggi arrivano i turisti** |
 | **19** | ⚖️ Diritto | Controllo dell'ASL sugli sprechi | giorno **24** | si sommano i coni buttati nei 2 giorni prima (**22 e 23**): se in tutto sono **più di 8**, **multa di 25** (es. 5 + 4 = 9 → multa; 3 + 4 = 7 → niente multa) |
 
 Soglia dell'ASL: un giocatore attento butta circa 2 coni nei giorni 22 e 23, uno che produce troppo (es. sole 35, nuvoloso 22, pioggia 12) ne butta circa 9 e prende la multa.
