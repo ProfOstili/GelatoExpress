@@ -77,6 +77,8 @@ Ogni "AVVIA" fa giocare **3 giorni** (un round), poi si torna al gestionale (ris
 | **25–27** | 4 · 🏷️ Prezzo | — | — | **25** gara · **26** pullman |
 | **28–30** | 5 · 📡💥 Stazione meteo rotta | Niente più previsioni (solo questi 3 giorni) | — | **29** pullman · fine e classifica |
 
+**Cassa:** sia il tutorial sia la sfida partono da **0 Einaudi**, così si vede subito quanto si guadagna. Si può andare sotto zero: la cassa diventa rossa, ma il gioco continua.
+
 La moneta del gioco è l'**Einaudi**. Il simbolo è una moneta d'oro con la sagoma del Tempio della Consolazione di Todi e viene presentato nel primo messaggio del tutorial.
 
 Nel gestionale, sotto "Partiamo!", il riquadro **📝 Ricorda** dice quanto vale ogni cono venduto (il prezzo scelto) e quanto costano gli ingredienti di ogni cono preparato e l'affitto. 

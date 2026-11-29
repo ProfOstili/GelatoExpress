@@ -143,6 +143,7 @@ select,input{font-family:inherit}
 .sim-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .sim-top .pill{background:#fff;border:3px solid var(--line);border-radius:14px;padding:5px 12px;font-weight:900;font-size:20px;box-shadow:var(--shadow)}
 .sim-top .cash{margin-left:auto;background:var(--yellow)}
+.sim-top .cash.sotto{color:#c0392b}
 .scene{position:relative;height:clamp(330px,calc(100vh - 220px),470px);border:3px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
   background:linear-gradient(#bfe6ff 0 46%,#c9ef9f 46% 70%,#8d8a99 70% 86%,#b9ab95 86%)}
 .scene.nuvoloso{background:linear-gradient(#cfd8e3 0 46%,#b8dc96 46% 70%,#8d8a99 70% 86%,#b9ab95 86%)}
@@ -585,7 +586,7 @@ body.promo-sfoca #scene .diorama-tela{filter:blur(5px) saturate(1.1);transition:
     <span class="pill" id="s-day">Giorno 1</span>
     <span class="pill" id="s-clock">🕗 08:00</span>
     <span class="pill evento hidden" id="s-evento"></span>
-    <span class="pill cash" id="s-cash">💰 500<i class="ei"></i></span>
+    <span class="pill cash" id="s-cash">💰 0<i class="ei"></i></span>
   </div>
   <div class="sim-grid">
     <div>
@@ -618,7 +619,7 @@ body.promo-sfoca #scene .diorama-tela{filter:blur(5px) saturate(1.1);transition:
         <div class="night" id="night"></div>
         <!-- grafica 3D: etichette, schermo intero e menu della grafica (il disegno lo fa src/diorama) -->
         <div class="d3-hud d3" aria-live="polite">
-          <span class="fs" id="f-day">📅 Giorno 1</span><span class="fs" id="f-clock">🕗 08:00</span><span class="fs" id="f-cash">💰 500<i class="ei"></i></span><span class="fs hidden" id="f-evento"></span>
+          <span class="fs" id="f-day">📅 Giorno 1</span><span class="fs" id="f-clock">🕗 08:00</span><span class="fs" id="f-cash">💰 0<i class="ei"></i></span><span class="fs hidden" id="f-evento"></span>
           <span class="hidden" id="d3-camion">🚚</span>
           <span class="tel" id="d3-coni">🍦 0 coni</span><span class="tel no" id="d3-negozio">CHIUSO</span>
         </div>
@@ -754,7 +755,7 @@ body.promo-sfoca #scene .diorama-tela{filter:blur(5px) saturate(1.1);transition:
 const CONFIG = {
   seed: 2026,               // meteo della sfida (uguale per tutti). Si può cambiare con ?seed=123 nell'indirizzo
   giorni: 30,               // durata della sfida (divisa in fasi: vedi "fasi" qui sotto)
-  cassaIniziale: 500,       // € in cassa all'inizio
+  cassaIniziale: 0,         // Einaudi in cassa all'inizio: si parte da 0, così si vede subito quanto si guadagna (si può andare sotto zero)
   magazzinoIniziale: 10,    // kg di ingredienti all'inizio (1 kg = 10 coni)
   magazzinoMax: 25,         // kg massimi nel congelatore (l'eccesso viene buttato)
   coniPerKg: 10,            // 1 kg di ingredienti = 10 coni
@@ -829,7 +830,7 @@ const CONFIG = {
 
   // tutorial: 3 giorni con meteo noto e un numero fisso di clienti (niente affitto: si impara solo a usare le regole)
   tutorial: {
-    magazzino: 10, cassa: 500,
+    magazzino: 10, cassa: 0,
     giorni: [
       { meteo: 'sole',     temp: 31, clienti: 25, dow: 0 },
       { meteo: 'pioggia',  temp: 19, clienti: 5,  dow: 1 },
@@ -1767,7 +1768,7 @@ function setStock(kg){
   $('#s-stockfill').classList.toggle('low', kg < 15);
   $('#s-stocktxt').textContent = `📦 Magazzino ${round1(kg).toLocaleString('it-IT')} kg`;
 }
-function setCash(x){ $('#s-cash').innerHTML = $('#f-cash').innerHTML = '💰 ' + eur(x); }
+function setCash(x){ $('#s-cash').innerHTML = $('#f-cash').innerHTML = '💰 ' + eur(x); $('#s-cash').classList.toggle('sotto', x < -0.004); }
 function setClock(h){ const hh = Math.floor(h)%24; $('#s-clock').textContent = $('#f-clock').textContent = '🕗 ' + String(hh).padStart(2,'0') + ':00'; if(G3.attivo && G3.pronto) Diorama.setOra(h); }
 // camion: ore trascorse dall'ordine (0 → 24)
 const truck = { attivo:false, kg:0, mostra:true };   // mostra = l'avviso del camion si vede solo quando il magazzino lo gestisce il giocatore
