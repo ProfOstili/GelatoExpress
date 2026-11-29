@@ -97,12 +97,12 @@ Alla fine di ogni round di 3 giorni compaiono due schermate:
 
 ## 4. Gli eventi delle altre materie del corso SIA
 
-Ogni evento è **annunciato nel gestionale**, all'inizio di un turno, e accade **sempre in un giorno successivo**, così il giocatore fa in tempo a scrivere le regole. Da quel momento c'è l'avviso con il conto alla rovescia; durante la simulazione compaiono solo avvisi brevi.
+Ogni evento è **annunciato nel gestionale**, all'inizio di un turno, e accade **sempre in un giorno successivo**, così il giocatore fa in tempo a scrivere le regole. Da quel momento c'è l'avviso con il conto alla rovescia (gli avvisi sono in ordine di arrivo: in alto quello che arriva prima); durante la simulazione compaiono solo avvisi brevi.
 
 | Annuncio (gestionale del giorno) | Materia | Evento | Quando | Effetto nel gioco |
 |---|---|---|---|---|
 | **7** | 🏃 Educazione fisica | Giochi studenteschi: gara a Todi | giorno **25** | clienti ×1,6 · blocco **SE 🏅 oggi c'è la gara** · in 3D la corsa con l'arco a scacchi e il cartellone "Giochi Studenteschi" |
-| **13** | 📈 Economia politica | Apre la Gelateria Rivale (cono a 2,50) | dal giorno **17** | oltre 2,50 si perdono molti clienti · chiosco con il cartellone "Gelati più buoni!" |
+| **13** | 📈 Economia politica | Apre la Gelateria Rivale (cono a 2,50) | dal giorno **17** | oltre 2,50 perdi il 30% dei clienti per ogni Einaudi in più; sotto 2,50 gli rubi il 40% di clienti in più per ogni Einaudi in meno · chiosco con il cartellone "Gelati più buoni!" |
 | **16** | 🇬🇧🇫🇷 Inglese e Francese | Arrivano i turisti col pullman | giorni **17, 20, 26, 29** | +9 clienti circa · fumetti con le bandiere · blocco **SE 🚌 oggi arrivano i turisti** |
 | **19** | ⚖️ Diritto | Controllo dell'ASL sugli sprechi | giorno **24** | si sommano i coni buttati nei 2 giorni prima (**22 e 23**): se in tutto sono **più di 8**, **multa di 25** (es. 5 + 4 = 9 → multa; 3 + 4 = 7 → niente multa) |
 
@@ -156,3 +156,13 @@ La presentazione dura circa **1 minuto e 50 secondi**, con il tempo di leggere o
 | 106–109 | Dissolvenza in nero |
 
 I tempi si cambiano in `avviaPromo()` (oggetto `T`, i secondi di inizio di ogni scena).
+
+### Il prezzo con la Gelateria Rivale (giorno di sole da 25 clienti, guadagno sui coni senza affitto)
+
+| Prezzo | Clienti | Guadagno sui coni |
+|---|---|---|
+| 1,50 | 49 (14 rubati alla Rivale) | +34 |
+| 2,00 | 36 (6 rubati) | +43 |
+| 2,50 | 25 | +42 |
+| 3,00 | 17 (3 vanno alla Rivale) | +37 |
+| 3,50 | 11 (4 vanno alla Rivale) | +30 |

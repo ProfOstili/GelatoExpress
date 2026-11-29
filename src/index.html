@@ -825,7 +825,7 @@ const CONFIG = {
   // il giorno "annuncio", e accadono sempre DOPO (così il giocatore fa in tempo a scrivere le regole).
   eventi: {
     gara:        { annuncio:7,  giorno:25, molt:1.6 },                          // 🏅 Educazione fisica: più clienti
-    concorrenza: { annuncio:13, da:17, prezzo:2.5, sensibilita:0.6 },           // 🆚 Economia politica: oltre 2,50 si perdono clienti
+    concorrenza: { annuncio:13, da:17, prezzo:2.5, sensibilita:0.3, attrazione:0.4 },           // 🆚 Economia politica: oltre 2,50 si perdono clienti
     turisti:     { annuncio:16, giorni:[17,20,26,29], extra:9 },         // 🚌 Inglese e Francese: il pullman dei turisti
     asl:         { annuncio:19, giorno:24, giorni:2, soglia:8, multa:25 }      // 🕵️ Diritto: più di 8 coni buttati in tutto nei 2 giorni prima del controllo = multa
   },
@@ -954,10 +954,10 @@ function eseguiProgramma(prog, ctx){
   veri.filter(([, , a]) => a === 'piu' || a === 'meno').forEach(([r, i, a]) => { tot += a === 'piu' ? r.av : -r.av; conto.push([i, a === 'piu' ? '+' : '−', r.av, tot]); });
   return { produzione: Math.max(0, tot), prezzo, riordina, fired, conto };
 }
-// quanti clienti arrivano: { tot, turisti (compresi in tot), rivale (andati alla concorrenza, NON compresi in tot) }
+// quanti clienti arrivano: { tot, turisti (compresi in tot), rivale (andati alla concorrenza, NON compresi in tot), rubati (presi alla concorrenza, compresi in tot) }
 function clientiDelGiorno(g, prezzo){
   const D = CONFIG.domanda, E = CONFIG.eventi;
-  if(g.clientiFissi != null) return { tot:g.clientiFissi, turisti:0, rivale:0 };
+  if(g.clientiFissi != null) return { tot:g.clientiFissi, turisti:0, rivale:0, rubati:0 };
   let pot = Math.max(D.minimo, D.base + D.perGrado*(g.temp - D.tempRif));
   pot *= D.meteo[g.meteo];
   if(g.weekend) pot *= D.weekend;
@@ -966,9 +966,11 @@ function clientiDelGiorno(g, prezzo){
   const tur = g.turisti ? E.turisti.extra * D.meteo[g.meteo] * g.caso : 0; // 🚌 il pullman dei turisti
   const effPrezzo = clamp(1 - D.sensibilitaPrezzo*(prezzo - D.prezzoRif), 0, D.effettoPrezzoMax);
   // 🆚 la concorrenza: se il tuo cono costa più del suo, molti vanno da lei
-  const effRivale = g.concorrenza && prezzo > E.concorrenza.prezzo ? clamp(1 - E.concorrenza.sensibilita*(prezzo - E.concorrenza.prezzo), 0, 1) : 1;
-  const tot = Math.round((pot + tur) * effPrezzo * effRivale);
-  return { tot, turisti: Math.min(tot, Math.round(tur * effPrezzo * effRivale)), rivale: Math.round((pot + tur) * effPrezzo) - tot };
+  //    (-30% per ogni Einaudi sopra il suo prezzo); se invece costi MENO di lei, le rubi clienti (+40% per ogni Einaudi sotto)
+  const dRiv = g.concorrenza ? prezzo - E.concorrenza.prezzo : 0;
+  const effRivale = dRiv > 0 ? clamp(1 - E.concorrenza.sensibilita * dRiv, 0, 1) : 1 - E.concorrenza.attrazione * dRiv;
+  const senza = Math.round((pot + tur) * effPrezzo), tot = Math.round((pot + tur) * effPrezzo * effRivale);
+  return { tot, turisti: Math.min(tot, Math.round(tur * effPrezzo * effRivale)), rivale: Math.max(0, senza - tot), rubati: Math.max(0, tot - senza) };
 }
 function statoIniziale(opz={}){
   const stock = opz.magazzino ?? CONFIG.magazzinoIniziale;
@@ -1039,7 +1041,7 @@ function simula(prog, giorni, stato0, opz={}){
     const cassaInizio = st.cassa;
     st.cassa += profitto;
     res.push({ ...g, prezzo:dec.prezzo, obiettivo:dec.produzione, fired:dec.fired, conto:dec.conto, prodotti, limitato,
-      clienti, turistiN:cl.turisti, rivale:cl.rivale, venduti, persi, avanzati, arrivo, eccesso, scaduti, multa, buttatiASL, ordine, stockPrimaArrivo, stockInizio, stockFine:st.stock,
+      clienti, turistiN:cl.turisti, rivale:cl.rivale, rubati:cl.rubati, venduti, persi, avanzati, arrivo, eccesso, scaduti, multa, buttatiASL, ordine, stockPrimaArrivo, stockInizio, stockFine:st.stock,
       ricavi, cIngredienti, cSpreco, cConsegna, cAffitto, cMulta, costi, profitto, cassaInizio, cassaFine:st.cassa, auto:!!opz.auto });
     st.ieri = { persi, avanzati };
     st.buttati = [...(st.buttati || []), avanzati].slice(-5);           // per il controllo dell'ASL sugli sprechi
@@ -1114,7 +1116,7 @@ function analizza(sim){
     out.push({ peso: T.rivale*(d.prezzo-costoCono), ic:'🆚', tema:'concorrenza',
       t:`${T.rivale} clienti sono andati alla Gelateria Rivale!`,
       x:`Dal giorno ${CONFIG.eventi.concorrenza.da} la concorrenza vende il cono a ${eur(CONFIG.eventi.concorrenza.prezzo,2)}: il giorno ${d.n} il tuo costava ${eur(d.prezzo,2)}.`,
-      fix:`🔧 Quando c'è la concorrenza, non alzare il prezzo sopra ${eur(CONFIG.eventi.concorrenza.prezzo,2)}.` });
+      fix:`🔧 Quando c'è la concorrenza, non alzare il prezzo sopra ${eur(CONFIG.eventi.concorrenza.prezzo,2)}… oppure abbassalo per rubarle clienti!` });
   }
   // 🏅 la gara e 🚌 i turisti
   const gara = G.find(d=>d.gara);
@@ -1351,20 +1353,21 @@ function iconeEventi(g, oggi){
 const traGiorni = (giorno, oggi) => giorno === oggi ? '<b>OGGI</b>' : giorno === oggi + 1 ? '<b>domani</b>' : `tra <b>${giorno - oggi} giorni</b>`;
 // gli avvisi del gestionale (con il conto alla rovescia) visti dal giorno "oggi"
 function avvisiHTML(oggi){
-  const r = [];
+  const r = [];   // [giorno in cui arriva, html]: alla fine si ordinano, il più vicino in alto
   if(eventoNoto('gara', oggi) && EV.gara.giorno >= oggi)
-    r.push(`<div class="avviso"><span class="ic">🏅</span><div><b>Gara a Todi</b> (Giochi studenteschi): ${traGiorni(EV.gara.giorno, oggi)} · giorno ${EV.gara.giorno}<br><small>Arriveranno molti più clienti! Puoi usare la regola SE 🏅 oggi c'è la gara.</small></div><span class="conta">${EV.gara.giorno - oggi}<small>${(EV.gara.giorno - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`);
+    r.push([EV.gara.giorno, `<div class="avviso"><span class="ic">🏅</span><div><b>Gara a Todi</b> (Giochi studenteschi): ${traGiorni(EV.gara.giorno, oggi)} · giorno ${EV.gara.giorno}<br><small>Arriveranno molti più clienti! Puoi usare la regola SE 🏅 oggi c'è la gara.</small></div><span class="conta">${EV.gara.giorno - oggi}<small>${(EV.gara.giorno - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`]);
   if(eventoNoto('concorrenza', oggi)){
-    if(EV.concorrenza.da > oggi) r.push(`<div class="avviso"><span class="ic">🆚</span><div><b>Apre la Gelateria Rivale</b>: ${traGiorni(EV.concorrenza.da, oggi)} · giorno ${EV.concorrenza.da}<br><small>Venderà il cono a ${eur(EV.concorrenza.prezzo,2)}: se il tuo costa di più, perdi clienti!</small></div><span class="conta">${EV.concorrenza.da - oggi}<small>${(EV.concorrenza.da - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`);
-    else r.push(`<div class="avviso"><span class="ic">🆚</span><div><b>C'è la concorrenza</b>: la Gelateria Rivale vende il cono a ${eur(EV.concorrenza.prezzo,2)}.<br><small>Se il tuo prezzo è più alto, molti clienti vanno da lei!</small></div></div>`);
+    if(EV.concorrenza.da > oggi) r.push([EV.concorrenza.da, `<div class="avviso"><span class="ic">🆚</span><div><b>Apre la Gelateria Rivale</b>: ${traGiorni(EV.concorrenza.da, oggi)} · giorno ${EV.concorrenza.da}<br><small>Venderà il cono a ${eur(EV.concorrenza.prezzo,2)}: se il tuo costa di più perdi clienti, se costa di meno glieli rubi!</small></div><span class="conta">${EV.concorrenza.da - oggi}<small>${(EV.concorrenza.da - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`]);
+    else r.push([0, `<div class="avviso"><span class="ic">🆚</span><div><b>C'è la concorrenza</b>: la Gelateria Rivale vende il cono a ${eur(EV.concorrenza.prezzo,2)}.<br><small>Se il tuo prezzo è più alto, alcuni clienti vanno da lei. Se è più basso, alcuni suoi clienti vengono da te!</small></div></div>`]);
   }
   if(eventoNoto('turisti', oggi)){
     const prossimi = EV.turisti.giorni.filter(n => n >= oggi);
-    if(prossimi.length) r.push(`<div class="avviso"><span class="ic">🚌</span><div><b>Pullman di turisti</b> ${bandiera('gb')} ${bandiera('fr')}: giorni ${prossimi.join(', ')}<br><small>Più clienti! Puoi usare la regola SE 🚌 oggi arrivano i turisti.</small></div><span class="conta">${prossimi[0] - oggi}<small>${(prossimi[0] - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`);
+    if(prossimi.length) r.push([prossimi[0], `<div class="avviso"><span class="ic">🚌</span><div><b>Pullman di turisti</b> ${bandiera('gb')} ${bandiera('fr')}: giorni ${prossimi.join(', ')}<br><small>Più clienti! Puoi usare la regola SE 🚌 oggi arrivano i turisti.</small></div><span class="conta">${prossimi[0] - oggi}<small>${(prossimi[0] - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`]);
   }
   if(eventoNoto('asl', oggi) && EV.asl.giorno >= oggi)
-    r.push(`<div class="avviso"><span class="ic">🕵️</span><div><b>Controllo ASL</b>: ${traGiorni(EV.asl.giorno, oggi)} · giorno ${EV.asl.giorno}<br><small>Controlla gli <b>sprechi</b>: se sommando i coni buttati nei giorni ${giorniASL()} superi ${EV.asl.soglia}, multa di ${eur(EV.asl.multa)}!</small></div><span class="conta">${EV.asl.giorno - oggi}<small>${(EV.asl.giorno - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`);
-  return r.length ? `<div class="avvisi"><div class="hint">📣 Avvisi</div>${r.join('')}</div>` : '';
+    r.push([EV.asl.giorno, `<div class="avviso"><span class="ic">🕵️</span><div><b>Controllo ASL</b>: ${traGiorni(EV.asl.giorno, oggi)} · giorno ${EV.asl.giorno}<br><small>Controlla gli <b>sprechi</b>: se sommando i coni buttati nei giorni ${giorniASL()} superi ${EV.asl.soglia}, multa di ${eur(EV.asl.multa)}!</small></div><span class="conta">${EV.asl.giorno - oggi}<small>${(EV.asl.giorno - oggi) === 1 ? "giorno" : "giorni"}</small></span></div>`]);
+  r.sort((x, y) => x[0] - y[0]);
+  return r.length ? `<div class="avvisi"><div class="hint">📣 Avvisi</div>${r.map(x => x[1]).join('')}</div>` : '';
 }
 // cosa si mostra nella simulazione: la temperatura, il magazzino, il prezzo… solo quando servono
 function cosaVedi(){
@@ -1824,6 +1827,7 @@ function renderDecisione(d, V = {}){
   if(d.limitato) rows.push(`<div class="warn"><span>⚠️ Ingredienti finiti!</span><span>solo ${d.prodotti}</span></div>`);
   if(d.gara) rows.push(`<div><span>🏅 Gara a Todi</span><span>${d.clienti} clienti</span></div>`);
   if(d.turistiN > 0) rows.push(`<div><span>🚌 Turisti</span><span>${d.turistiN}</span></div>`);
+  if(d.rubati > 0) rows.push(`<div><span>🆚 Rubati alla Rivale</span><span>+${d.rubati} clienti</span></div>`);
   if(d.rivale > 0) rows.push(`<div class="warn"><span>🆚 Andati alla Rivale</span><span>${d.rivale} clienti</span></div>`);
   if(d.asl) rows.push(d.multa ? `<div class="warn"><span>🕵️ ASL: ${d.buttatiASL} coni buttati</span><span>multa −${eur(d.multa)}</span></div>` : `<div><span>🕵️ Controllo ASL</span><span>✅ in regola</span></div>`);
   $('#s-decision').innerHTML = rows.join('');
@@ -1874,6 +1878,7 @@ async function animaGiorno(d, opz){
   const V = vendite(d, nVis, (coni, cassa, finito) => { $('#s-cones').textContent = '🍦 ' + coni; if(cassa != null) setCash(cassa); if(finito) $('#s-soldout').classList.remove('hidden'); });
   if(d.turisti) floater('🚌 Turisti!', 18, 40, '#33586c');
   if(d.rivale > 0) floater(`🆚 −${d.rivale} alla Rivale`, 30, 22, '#e04a58');
+  if(d.rubati > 0) floater(`🆚 +${d.rubati} dalla Rivale`, 30, 22, '#2f8a4e');
   await tween(durApertura, p=>{
     const ora = 9 + 11*p; setClock(ora);
     if(truck.attivo) setTruck(ora - 8);
@@ -2468,7 +2473,8 @@ const ANNUNCI = {
     <div class="materia"><h4>🏃 Educazione fisica al SIA</h4><p>Al Ciuffelli-Einaudi il SIA ha la <b>curvatura sportiva</b>: <b>2 ore in più a settimana</b> di educazione fisica con un <b>esperto</b> di uno sport, ogni anno uno sport diverso!</p></div>`,
   concorrenza: oggi => `<div class="ic">📣🆚</div><h3>Arriva la concorrenza!</h3>
     <p>${maiuscola(traGiorni(EV.concorrenza.da, oggi))} (il giorno ${EV.concorrenza.da}) in piazza apre un'altra gelateria: la <b>Gelateria Rivale</b>.</p>
-    <p>Venderà il cono a <b>${eur(EV.concorrenza.prezzo,2)}</b>. Se il tuo prezzo è più alto, <b>molti clienti andranno da lei</b>!</p>
+    <p>Venderà il cono a <b>${eur(EV.concorrenza.prezzo,2)}</b>. Se il tuo prezzo è più alto, <b>alcuni clienti andranno da lei</b>. Se invece è <b>più basso</b>, alcuni suoi clienti verranno <b>da te</b>!</p>
+    <p><small>Per ogni Einaudi in più del suo perdi il 30% dei clienti · per ogni Einaudi in meno ne guadagni il 40%.</small></p>
     <div class="materia"><h4>📈 Economia politica al SIA</h4><p>Si studia come funziona il <b>mercato</b>: quando più negozi vendono la stessa cosa, i clienti scelgono chi offre di più a meno. Si chiama <b>concorrenza</b>, ed è quello che tiene bassi i prezzi.</p></div>`,
   turisti: oggi => `<div class="ic">📣🚌</div><h3>Arrivano i turisti!</h3>
     <p>${maiuscola(traGiorni(EV.turisti.giorni[0], oggi))} (il giorno ${EV.turisti.giorni[0]}) un pullman si fermerà in cima alla strada: turisti <b>inglesi</b> ${bandiera('gb')} e <b>francesi</b> ${bandiera('fr')} che vengono a vedere Todi… e a mangiare il gelato!</p>
