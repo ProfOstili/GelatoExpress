@@ -66,7 +66,7 @@ Ogni "AVVIA" fa giocare **3 giorni** (un round), poi si torna al gestionale (ris
 
 | Giorni | Fase | Novità nel gestionale (inizio del turno) | Eventi annunciati | Cosa succede nei giorni |
 |---|---|---|---|---|
-| **1–3** | 1 · ☁️ Meteo | Regole sul meteo: SE meteo è… ALLORA 🍦 produci… (arriva molta più gente che nella prova) | — | — |
+| **1–3** | 1 · ☁️ Meteo | Regole sul meteo: SE meteo è… ALLORA 🍦 produci… (i clienti non sono più fissi) | — | — |
 | **4–6** | 2 · 📅 Weekend | SE oggi è weekend · ALLORA ➕ produci in più / ➖ produci in meno | — | — |
 | **7–9** | 3 · 🌡️ Temperatura | SE temperatura > / < … (esempio: > 30 °C → ➕ 4) | 🏅 gara (giorno 25) | — |
 | **10–12** | 4 · 🏷️ Prezzo | Selettore "Prezzo del gelato in Einaudi" e ALLORA metti il prezzo a… | — | — |
