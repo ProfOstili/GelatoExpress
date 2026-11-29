@@ -42,14 +42,16 @@ Note:
 - Anche "AVVIA" chiede di ricevere prima i dati meteo.
 - Il pulsante **✨ Aiutami** è nel blocco 2 ("Regole del robot"), accanto a ➕ Aggiungi regola.
 
-| Giorno | Meteo | Clienti | Regola da scrivere | Cosa impara |
-|---|---|---|---|---|
-| 1 | ☀️ sole | 10 | SE meteo è sole ALLORA produci **15** coni | senza regole il robot non fa niente; i 5 coni avanzati si buttano |
-| 2 | 🌧️ pioggia | 4 | SE meteo è pioggia ALLORA produci **5** coni | con la pioggia vengono in pochi: con 15 coni ne avresti buttati 11 |
-| 3 | ⛅ nuvoloso | 8 | SE meteo è nuvoloso ALLORA produci **10** coni | serve una regola per ogni tempo |
+Nel blocco **B** c'è quanti clienti arrivano di solito con quel tempo (gli stessi numeri del gioco vero) e, sotto, "Dato che questo è un **tutorial**, sai che domani arriveranno **N clienti**".
+
+| Giorno | Meteo | Blocco B | Clienti (fissi) | Regola da scrivere | Cosa impara |
+|---|---|---|---|---|---|
+| 1 | ☀️ sole | ☀️ SOLE = tra 20 e 30 CLIENTI | 25 | SE meteo è sole ALLORA produci **25** coni | senza regole il robot non fa niente |
+| 2 | 🌧️ pioggia | 🌧️ PIOGGIA = tra 1 e 10 CLIENTI | 5 | SE meteo è pioggia ALLORA produci **5** coni | con la pioggia vengono in pochi: con 25 coni ne avresti buttati 20 |
+| 3 | ⛅ nuvoloso | ⛅ NUVOLO = tra 10 e 20 CLIENTI | 15 | SE meteo è nuvoloso ALLORA produci **15** coni | serve una regola per ogni tempo |
 
 Nel tutorial non c'è l'affitto (si guadagna sempre qualcosa) e il magazzino si riempie da solo.
-Prima della sfida un messaggio avvisa che da ora **arriverà molta più gente**.
+Prima della sfida un messaggio avvisa che da ora **i clienti non sono più fissi**: cambiano ogni giorno (20–30 col sole, 10–20 col nuvolo, 1–10 con la pioggia).
 
 ---
 
