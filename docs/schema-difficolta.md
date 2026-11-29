@@ -166,3 +166,11 @@ I tempi si cambiano in `avviaPromo()` (oggetto `T`, i secondi di inizio di ogni 
 | 2,50 | 25 | +42 |
 | 3,00 | 17 (3 vanno alla Rivale) | +37 |
 | 3,50 | 11 (4 vanno alla Rivale) | +30 |
+
+## 8. Easter egg
+
+- **Il Prof. Ostili e la Prof.ssa Cenci** (solo con la grafica 3D). Ogni giorno, dopo che i ragazzi sono entrati a scuola, arrivano dalla strada dei clienti uno accanto all'altra, col PC in mano e i fumetti con gli 0 e 1 «alla Matrix». Si fermano davanti alla scuola per circa 5-6 secondi ed entrano. Dopo che i ragazzi sono usciti, escono, si fermano di nuovo 5-6 secondi e tornano indietro.
+  - Ostili: completo verde, camicia bianca, capelli e barba scuri, occhiali.
+  - Cenci: capelli ricci castano chiaro, giacca grigia, camicia color rame.
+  - **Cliccandoci sopra** compare il fumetto **«3%»**.
+  - I tempi (a velocità 1×) sono in `PROF` in `src/diorama/diorama.js`. A velocità 2× e 4× si accorciano. Con i giorni brevi della sfida il giro completo dura più di un giorno, quindi a volte escono la sera.
