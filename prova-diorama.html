@@ -5627,7 +5627,7 @@ window.Diorama = (() => {
       p.visible = false; return p;
     });
     O.gelataio = mascotte(L);
-    creaProf(L);                                                     // 🥚 easter egg: il Prof. Ostili e la Prof.ssa Cenci
+    // creaProf(L);                                                  // 🥚 easter egg dei prof: tolto per ora (il codice resta qui sotto)
     O.passante = piolo(L, PAL.foglie[1], PAL.tronco); O.passante.position.set(4.0, 0.25, 7.5); O.passante.userData.corpo.rotation.x = 0.05;   // seduto sulla panchina
     // i turisti hanno il fumetto con la bandiera; il pullman li porta in cima alla strada; il chiosco della concorrenza nel giardino
     O.matHello = new THREE.SpriteMaterial({ map: fumetto('gb'), depthTest: false, depthWrite: false, fog: false });
