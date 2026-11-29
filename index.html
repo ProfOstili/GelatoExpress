@@ -327,6 +327,8 @@ select,input{font-family:inherit}
 .ei{display:inline-block;width:1em;height:1em;background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20200%20200%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23fff0a0%27/%3E%3Cstop%20offset=%27.5%27%20stop-color=%27%23f5c53a%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23c08a12%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle%20cx=%27100%27%20cy=%27100%27%20r=%2795%27%20fill=%27url%28%23g%29%27%20stroke=%27%238a6410%27%20stroke-width=%277%27/%3E%3Ccircle%20cx=%27100%27%20cy=%27100%27%20r=%2780%27%20fill=%27none%27%20stroke=%27%23b9820c%27%20stroke-width=%274%27/%3E%3Cg%20transform=%27translate%2856%2046.5%29%20scale%28.88%29%27%3E%3Cpath%20d=%27M0%20122L0%2076L3%2076L3%2073Q5%2062%2017%2060L20%2060L20%2056L25%2056L25%2053L29%2053L29%2034L27%2034L27%2031L30%2031C31%2020%2039%2015.5%2046%2014.5L46%209Q50%205.5%2054%209L54%2014.5C61%2015.5%2069%2020%2070%2031L73%2031L73%2034L71%2034L71%2053L75%2053L75%2056L80%2056L80%2060L83%2060Q95%2062%2097%2073L97%2076L100%2076L100%20122Z%27%20fill=%27%23c99317%27%20stroke=%27%237a560c%27%20stroke-width=%274%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M49.3%200h1.4v7h-1.4zM47.8%201.6h4.4v1.2h-4.4zM0%2079h100v2.4H0zM0%2099h100v2H0zM25%2056h50v2H25zM45%20107h10v15H45zM34%2039h4v9h-4zM48%2039h4v9h-4zM62%2039h4v9h-4zM12%2086h5v8h-5zM83%2086h5v8h-5zM29%2086h5v8h-5zM66%2086h5v8h-5z%27%20fill=%27%237a560c%27%20fill-opacity=%27.5%27/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;vertical-align:-.06em;margin-left:.1em}
 .come-conta{background:#eef5f8;border:3px solid var(--act);border-radius:14px;padding:8px 12px;margin:0 0 10px;font-size:15px;line-height:1.4}
 .doppi{margin:8px 0 0;background:#fff1d6;border:2px solid var(--orange);border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}
+.stima{margin-top:10px;font-size:15px;padding:7px 14px}
+.stima-righe{display:flex;flex-direction:column;gap:8px;font-size:20px;margin:10px auto;text-align:left;max-width:340px}
 .tut-sai{margin:8px 0 0;background:#fff6dc;border-radius:10px;padding:6px 10px;font-size:15px}
 .come-conta small{font-size:13px;color:var(--ink-soft);font-weight:700}
 .mini-rules li.conto{margin-top:6px;background:#eef5f8;border-radius:10px;padding:5px 8px;list-style:none;font-size:14px}
@@ -526,7 +528,7 @@ body.promo-sfoca #scene .diorama-tela{filter:blur(5px) saturate(1.1);transition:
 
 <!-- ============ BENVENUTO ============ -->
 <section id="scr-welcome" class="screen">
-  <div class="versione" title="Versione del gioco">v1.7 · 29/11/2026</div>
+  <div class="versione" title="Versione del gioco">v1.8 · 29/11/2026</div>
   <div class="firma">un gioco creato dal Prof Ostili insieme a Claudio</div>
   <div class="hero-ico">🍦🤖</div>
   <h1>La Gelateria <span>Automatica</span></h1>
@@ -7151,8 +7153,8 @@ const CONFIG = {
   //   previsioni = si vede il meteo dei giorni della fase
   fasi: [
     { giorni:3, cond:['meteo'], azioni:['produci'], auto:true, previsioni:true, titolo:'☁️ Il meteo',
-      testo:'Il <b>robot</b> la sera guarda il tempo del giorno dopo e prepara i coni in base alle tue <b>regole</b>.<br>In un <b>giorno normale soleggiato</b> sai che verranno tra le <b>20 e le 30 persone</b>.',
-      esempio:{ c:'meteo', cv:'sole', a:'produci', av:26 } },
+      testo:'Ricevi i dati meteo e <b>ATTENZIONE</b>: questa volta dovrai scrivere le regole per i <b>prossimi tre giorni</b>.',
+      esempio:{ c:'meteo', cv:'sole', a:'produci', av:25 } },
     { giorni:3, cond:['giorno'], azioni:['piu','meno'], auto:true, previsioni:true, titolo:'📅 Il weekend',
       testo:'Novità: il <b>weekend</b>! Sabato e domenica arriva più gente. Puoi anche dire al robot di produrre <b>in più</b> o <b>in meno</b>.',
       esempio:{ c:'giorno', cv:'weekend', a:'piu', av:8 } },
@@ -7235,7 +7237,7 @@ function nuovaRegola(){
   // la prima condizione disponibile, e per il meteo il primo tempo che non ha ancora una regola
   const D = blocchiDisponibili(), c = D.cond.includes('meteo') ? 'meteo' : D.cond[0];
   if(c === 'meteo'){ const coperti = S.prog.regole.filter(r=>r.c==='meteo').map(r=>r.cv); const cv = ['sole','nuvoloso','pioggia'].find(m=>!coperti.includes(m)) || 'sole';
-    return { c:'meteo', op:'>', cv, a:'produci', av:(S.mode==='tutorial' ? {sole:25,nuvoloso:15,pioggia:5} : {sole:26,nuvoloso:16,pioggia:7})[cv] }; }
+    return { c:'meteo', op:'>', cv, a:'produci', av:(S.mode==='tutorial' ? {sole:25,nuvoloso:15,pioggia:5} : {sole:25,nuvoloso:15,pioggia:5})[cv] }; }
   return { c, op:COND[c].def.op || '>', cv:COND[c].def.cv, a:'piu', av:AZIONI.piu.def };
 }
 function testoRegola(r){
@@ -7810,7 +7812,8 @@ function nuovoFatto(){
 function vaiAlGioco(){
   S.mode = 'game';
   S.sfida = { fase:0, giorno:1, stato:statoIniziale(), giorni:[] };
-  renderFase();
+  S.prog.regole = [];                                  // la sfida parte senza regole: si scrivono per i prossimi 3 giorni
+  renderFase(); renderRegole();
 }
 // il turno da giocare: 3 giorni (mai oltre la fine della fase)
 // i conti della gelateria, in basso nel primo blocco: quanto si guadagna e quanto si spende
@@ -7848,12 +7851,15 @@ function renderFase(){
     : `<div class="fday unk ${grande ? 'grande' : ''}">${evIc(g)}${GIORNI_SETT[g.dow]} ${g.n}<span class="ic">❓</span></div>`;
   const ricevuto = !F.previsioni || S.sfida.meteo === TU.da;
   $('#coach').innerHTML = `<div class="fase-sx"><div class="mascot">🍦</div><div class="body">
-       <p style="margin:0 0 8px">${F.testo}</p>${es}</div></div>
+       <p style="margin:0 0 8px">${F.testo}</p>${es}
+       <div><button class="btn sky stima" id="btn-stima">👥 STIMA CLIENTI</button></div></div></div>
      <div class="fase-dx">${ricevuto
        ? `<div class="domani-tit">DOMANI</div>${giornoBox(giorni[0], true)}
           ${giorni.length > 1 ? `<div class="poi-tit">${F.previsioni ? 'I giorni dopo' : '📡💥 Niente previsioni'}</div><div class="poi">${giorni.slice(1).map(g => giornoBox(g, false)).join('')}</div>` : ''}`
        : `<div class="domani-tit">PREVISIONI</div><p class="meteo-chiedi">Che tempo farà nei prossimi ${giorni.length} giorni?</p>
           <button class="btn sky btn-meteo pulse" id="btn-meteo-sfida">📡 Ricevi dati meteo</button>`}</div>`;
+  $('#btn-stima').onclick = () => modal(`<div class="ic">👥</div><h3>Stima dei clienti</h3>
+    <div class="stima-righe"><div>☀️ <b>sole</b>: tra <b>20 e 30</b> clienti</div><div>⛅ <b>nuvolo</b>: tra <b>10 e 20</b> clienti</div><div>🌧️ <b>pioggia</b>: tra <b>1 e 10</b> clienti</div></div>`, [{t:'Ho capito! ▶', cls:'mint'}]);
   const bm = $('#btn-meteo-sfida');
   if(bm) bm.onclick = async () => { await animaRadio(giorni, V.temp); S.sfida.meteo = TU.da; renderFase(); };
   $('#forecast-box').innerHTML = avvisiHTML(TU.da);
@@ -8876,7 +8882,8 @@ async function avviaSfida(){
   if(sf.giorno <= CONFIG.giorni){
     const nuovaFase = sf.giorno > F.a;                   // finita la fase: arriva la novità; se no si continua con altri 3 giorni
     if(nuovaFase){ sf.fase++; S.maxFase = Math.max(S.maxFase, sf.fase); }
-    salvaGiocatore();
+    S.prog.regole = [];                                  // a ogni round si riscrivono le regole per i 3 giorni dopo
+    salvaGiocatore(); renderRegole();
     const N = faseInfo(sf.fase);
     const es = N.esempio ? `<div class="target" style="justify-content:center">${bloccoTarget(N.esempio)}</div>` : '';
     show('program'); renderFase();
@@ -8885,7 +8892,7 @@ async function avviaSfida(){
       <div class="stats"><span class="${sim.tot.profitto>=0?'pos':'neg'}">${eurS(sim.tot.profitto)}</span><span>🍦 ${sim.tot.venduti} venduti</span><span>😞 ${sim.tot.persi} persi</span><span>🗑️ ${sim.tot.avanzati} buttati</span></div>
       ${contoRound(sim.tot, sim.giorni.length)}
       ${esitoASL(sim.giorni)}
-      ${nuovaFase ? '' : `<p style="margin-top:12px">Controlla le regole e avvia i prossimi giorni!</p>`}`, [{t:'Avanti ▶', cls:'mint'}]);
+      ${nuovaFase ? '' : `<p style="margin-top:12px">Le regole di questi giorni sono state <b>cancellate</b>: guarda il meteo e scrivi quelle per i prossimi 3 giorni!</p>`}`, [{t:'Avanti ▶', cls:'mint'}]);
     // schermata 2: EVENTI, la novità che arriva con il nuovo round
     if(nuovaFase) await modal(`<div class="eventi-tit">📣 EVENTI</div><h3>🆕 ${N.titolo}</h3><p>${N.testo}</p>${es}`, [{t:'Ho capito! ▶', cls:'mint'}]);
     await annunciNelGestionale(sf.giorno);                // gli eventi delle materie: si annunciano qui, nel gestionale

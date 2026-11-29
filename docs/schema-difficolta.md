@@ -60,7 +60,9 @@ Prima della sfida un messaggio avvisa che da ora **i clienti non sono più fissi
 Ogni "AVVIA" fa giocare **3 giorni** (un round), poi si torna al gestionale (risultati, poi EVENTI). Le novità arrivano sempre all'inizio di un turno.
 
 **Il magazzino è sempre automatico:** ogni notte il fornitore riempie il congelatore (il camioncino arriva e scarica, come prima), quindi non ci sono regole sul riordino. Non ci sono nemmeno le regole su "ieri".
-**Regole:** al massimo **10**.
+**Regole:** al massimo **10**. **A ogni round le regole si cancellano**: la sfida parte senza regole (quelle del tutorial non passano) e ogni 3 giorni il giocatore riscrive quelle per i 3 giorni dopo. Il prezzo scelto invece resta.
+
+**Primo blocco del gestionale ("Cosa c'è da fare?")**: nella fase 1 dice solo "Ricevi i dati meteo e **ATTENZIONE**: questa volta dovrai scrivere le regole per i **prossimi tre giorni**", con l'esempio di regola (sole → produci 25). In tutte le fasi c'è il pulsante **👥 STIMA CLIENTI**, che apre una schermata con: ☀️ sole tra 20 e 30 clienti · ⛅ nuvolo tra 10 e 20 · 🌧️ pioggia tra 1 e 10.
 
 ### La progressione giorno per giorno
 
