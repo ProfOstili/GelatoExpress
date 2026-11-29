@@ -411,7 +411,7 @@ function scuola(L, finestra, O) {
   // il logo della scuola, come un'insegna rotonda sulla terrazza del tetto
   const logo = new THREE.Group(); logo.position.set(cx, hc, y + 1.4); L.add(logo);
   for (const s of [-1, 1]) metti(logo, new THREE.CylinderGeometry(0.03, 0.03, 0.4, 6), '#5b6075', [s * 0.32, 0.2, 0]);
-  O.matBordoLogo = vernice('#6e9f38', 0.6);
+  O.matBordoLogo = vernice('#8a8f9c', 0.6);
   metti(logo, new THREE.CylinderGeometry(0.62, 0.62, 0.08, 32), O.matBordoLogo, [0, 0.95, 0], [Math.PI / 2, 0, 0]);
   const img = typeof document !== 'undefined' && document.getElementById('logo-scuola');
   const texLogo = new THREE.Texture(); texLogo.colorSpace = THREE.SRGBColorSpace;
