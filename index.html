@@ -526,7 +526,7 @@ body.promo-sfoca #scene .diorama-tela{filter:blur(5px) saturate(1.1);transition:
 
 <!-- ============ BENVENUTO ============ -->
 <section id="scr-welcome" class="screen">
-  <div class="versione" title="Versione del gioco">v1.6 · 29/11/2026</div>
+  <div class="versione" title="Versione del gioco">v1.7 · 29/11/2026</div>
   <div class="firma">un gioco creato dal Prof Ostili insieme a Claudio</div>
   <div class="hero-ico">🍦🤖</div>
   <h1>La Gelateria <span>Automatica</span></h1>
@@ -7372,7 +7372,7 @@ function simula(prog, giorni, stato0, opz={}){
     const persi = clienti - venduti;
     const avanzati = prodotti - venduti;
     // 5. riordino: arriva domani mattina
-    const ordine = opz.auto ? Math.max(0, Math.round(C.magazzinoMax - st.stock)) : dec.riordina;   // il fornitore riempie il congelatore ogni notte
+    const ordine = opz.auto ? Math.max(0, Math.floor((C.magazzinoMax - st.stock) * 10 + 1e-6) / 10) : dec.riordina;   // il fornitore riempie il congelatore ogni notte
     if(ordine > 0) st.ordini.push({ kg:ordine, arriva:g.n+1 });
     // 6. conti
     const ricavi = venduti * dec.prezzo;
@@ -7437,12 +7437,6 @@ function analizza(sim){
     out.push({ peso: T.avanzati*costoCono, ic:'🗑️', tema:'spreco',
       t:`Hai buttato ${T.avanzati} coni invenduti = ${eur(T.avanzati*costoCono)} nel cestino!`,
       x:`Il giorno peggiore è stato il ${d.n} (${METEO[d.meteo].ic} ${d.temp} °C): ${d.avanzati} coni avanzati.`, fix });
-  }
-  // congelatore pieno
-  if(T.eccesso > 0){
-    out.push({ peso: T.eccesso*CONFIG.costoKg, ic:'❄️', tema:'scorte',
-      t:`Il congelatore era pieno: hai buttato ${round1(T.eccesso)} kg di ingredienti!`,
-      x:`Il magazzino contiene al massimo ${CONFIG.magazzinoMax} kg.`, fix:'🔧 Riordina meno kg, o solo quando il magazzino è quasi vuoto.' });
   }
   // prezzo
   const prezzoMedio = G.reduce((s,d)=>s+d.prezzo,0)/G.length;
@@ -8078,10 +8072,10 @@ async function avviaGiornoTutorial(){
   // fine tutorial
   S.tutorialFatto = true; salvaGiocatore();
   await modal(`<div class="ic">🏁</div><h3>Ora tocca a te!</h3>
-    <p>La sfida vera dura <b>${CONFIG.giorni} giorni</b>. Le tue 3 regole sono già nel programma.</p>
-    <p>Attento: nella prova sapevi già quanti clienti sarebbero arrivati. Ora <b>no</b>: ogni giorno i clienti cambiano, tra <b>20 e 30</b> col ☀️ sole, tra <b>10 e 20</b> col ⛅ nuvolo e tra <b>1 e 10</b> con la 🌧️ pioggia!</p>
+    <p>La sfida vera dura <b>${CONFIG.giorni} giorni</b>.</p>
+    <p>Attento: nella prova sapevi già quanti clienti sarebbero arrivati.<br>Ora <b>no</b>: ogni giorno i clienti cambiano, tra <b>20 e 30</b> col ☀️ sole, tra <b>10 e 20</b> col ⛅ nuvolo e tra <b>1 e 10</b> con la 🌧️ pioggia!</p>
     <p>Ogni 3-4 giorni arriva una <b>novità</b> da gestire: il weekend, la temperatura, il prezzo… e qualche sorpresa!</p>
-    <p>Alla fine conta quanto hai guadagnato in tutto!</p>`, [{t:'Alla sfida! 🚀', cls:'mint'}]);
+    <p>Alla fine il tuo punteggio è il <b>guadagno totale</b> per tutti e ${CONFIG.giorni} i giorni!</p>`, [{t:'Alla sfida! 🚀', cls:'mint'}]);
   vaiAlGioco();
 }
 
@@ -8175,7 +8169,6 @@ function renderDecisione(d, V = {}){
   if(d.turistiN > 0) rows.push(`<div><span>🚌 Turisti</span><span>${d.turistiN}</span></div>`);
   if(d.rivale > 0) rows.push(`<div class="warn"><span>🆚 Andati alla Rivale</span><span>${d.rivale} clienti</span></div>`);
   if(d.asl) rows.push(d.multa ? `<div class="warn"><span>🕵️ ASL: ${d.buttatiASL} coni buttati</span><span>multa −${eur(d.multa)}</span></div>` : `<div><span>🕵️ Controllo ASL</span><span>✅ in regola</span></div>`);
-  if(d.eccesso > 0) rows.push(`<div class="warn"><span>❄️ Congelatore pieno</span><span>−${round1(d.eccesso)} kg</span></div>`);
   $('#s-decision').innerHTML = rows.join('');
 }
 function renderMiniRegole(fired, conto = []){
