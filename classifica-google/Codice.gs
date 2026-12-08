@@ -2,7 +2,8 @@
  * LA GELATERIA AUTOMATICA — classifica online su Foglio Google
  *
  * Il Foglio ha due schede:
- *  - "Gruppi":    Codice gruppo | Attivo (SI/NO) | Note     <- le compili tu
+ *  - "Gruppi":    Codice gruppo | Attivo (SI/NO) | Note     <- si riempie DA SOLO: ogni codice nuovo usato da un
+ *                 ragazzo viene aggiunto con SI. Per chiudere un gruppo scrivi NO nella seconda colonna.
  *  - "Punteggi":  Data | Gruppo | Nickname | Profitto | Tentativo   <- le scrive il gioco
  *
  * Il gioco chiama questo script con:
@@ -60,25 +61,47 @@ function foglio(nome, intestazioni) {
   return sh;
 }
 
-function trovaGruppo(codice) {
+const LUNG_MAX_CODICE = 20;
+
+// Il gruppo esiste ed è attivo? Restituisce il codice com'è scritto nel foglio, oppure null.
+// Con crea = true, un codice nuovo (lettere, numeri, - e _) viene aggiunto da solo alla scheda Gruppi con SI:
+// basta dire ai ragazzi «usate il codice CLASSE3B» e la classifica di quel gruppo nasce da sola.
+function trovaGruppo(codice, crea) {
   const k = norm(codice);
   if (!k) return null;
-  const righe = foglio(FOGLIO_GRUPPI, INTEST_GRUPPI).getDataRange().getValues().slice(1);
-  for (const r of righe) {
-    const cod = String(r[0]).trim();
-    if (cod && norm(cod) === k && norm(r[1]) !== 'no') return cod;
+  const sh = foglio(FOGLIO_GRUPPI, INTEST_GRUPPI);
+  const cerca = () => {
+    const righe = sh.getDataRange().getValues().slice(1);
+    for (const r of righe) {
+      const cod = String(r[0]).trim();
+      if (cod && norm(cod) === k) return { cod: cod, attivo: norm(r[1]) !== 'no' };
+    }
+    return null;
+  };
+  let t = cerca();
+  if (!t && crea) {
+    const nuovo = String(codice).trim().toUpperCase();
+    if (nuovo.length > LUNG_MAX_CODICE || !/^[A-Z0-9_-]+$/.test(nuovo)) return null;   // solo codici «puliti»
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      t = cerca();                                                   // nel frattempo può averlo creato un compagno
+      if (!t) { sh.appendRow([nuovo, 'SI', 'creato in automatico il ' + Utilities.formatDate(new Date(), 'Europe/Rome', 'dd/MM/yyyy')]); t = { cod: nuovo, attivo: true }; }
+    } finally {
+      lock.releaseLock();
+    }
   }
-  return null;
+  return t && t.attivo ? t.cod : null;
 }
 
 function verificaGruppo(codice) {
-  const g = trovaGruppo(codice);
-  return g ? { ok: true, codice: g } : { ok: false, errore: 'gruppo non trovato' };
+  const g = trovaGruppo(codice, true);
+  return g ? { ok: true, codice: g } : { ok: false, errore: 'gruppo chiuso o codice non valido' };
 }
 
 function salva(p) {
   const senzaGruppo = norm(p.gruppo) === '';
-  const g = senzaGruppo ? '' : trovaGruppo(p.gruppo);
+  const g = senzaGruppo ? '' : trovaGruppo(p.gruppo, true);
   if (!senzaGruppo && !g) return { ok: false, errore: 'gruppo non trovato' };
   const nick = String(p.nick || '').trim().slice(0, 14);
   const profitto = Math.round(Number(p.profitto));
@@ -98,7 +121,7 @@ function salva(p) {
 // codice = null -> classifica globale (tutti i gruppi, anche quelli disattivati, più chi gioca senza gruppo)
 function classifica(codice) {
   const globale = codice === null;
-  const g = globale ? null : trovaGruppo(codice);
+  const g = globale ? null : trovaGruppo(codice, true);
   if (!globale && !g) return { ok: false, errore: 'gruppo non trovato' };
   const righe = foglio(FOGLIO_PUNTEGGI, INTEST_PUNTEGGI).getDataRange().getValues().slice(1);
   const migliori = {};

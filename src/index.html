@@ -1288,7 +1288,7 @@ async function entra(saltaTutorial){
     entrando = true; $('#btn-play').disabled = true; messaggioBenvenuto('🔎 Controllo il gruppo…', true);
     try{
       const r = await api({ azione:'gruppo', codice:gruppo });
-      if(!r.ok){ entrando = false; $('#btn-play').disabled = false; return scuoti('gruppo', `🙈 Il gruppo «${gruppo}» non esiste: controlla il codice o chiedi al prof.`); }
+      if(!r.ok){ entrando = false; $('#btn-play').disabled = false; return scuoti('gruppo', `🙈 Il gruppo «${gruppo}» è chiuso, oppure il codice non va bene (usa solo lettere, numeri, - e _): chiedi al prof.`); }
       S.gruppo = r.codice; S.online = true;
     }catch(e){
       await modal(`<div class="ic">📶❌</div><h3>Niente internet</h3><p>Puoi giocare lo stesso! La classifica sarà solo su questo computer e i punteggi verranno inviati appena torna la connessione.</p>`, [{t:'Gioca ▶'}]);
