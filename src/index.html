@@ -335,6 +335,20 @@ select,input{font-family:inherit}
 .tut-giorni{display:flex;gap:6px;justify-content:center;margin:6px 0}
 .tut-giorno{display:flex;flex-direction:column;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px;font-weight:800;font-size:13px}
 .tut-giorno .ic{font-size:30px}
+.posta-btn{position:fixed;right:0;top:45%;z-index:20;display:flex;flex-direction:column;align-items:center;gap:2px;background:#33586c;color:#fff;border:3px solid var(--line);border-right:0;border-radius:16px 0 0 16px;padding:10px 8px 8px 10px;font-size:28px;box-shadow:0 4px 0 var(--line)}
+.posta-btn span{font-size:12px;font-weight:800}
+.posta-btn b{position:absolute;top:-8px;left:-8px;background:#e0457b;color:#fff;font-size:13px;border-radius:999px;padding:1px 7px;border:2px solid #fff}
+.posta-btn.fuori{display:none}
+@media (max-width:700px){.posta-btn{font-size:20px;padding:7px 5px 6px 7px;top:auto;bottom:90px}.posta-btn span{font-size:10px}}
+.inbox{max-width:560px;text-align:left}
+.inbox h3{text-align:center}
+.inbox-lista{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.inbox-riga{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;background:#fff;border:2px solid var(--tint-line);border-radius:12px;padding:8px 12px;font-family:inherit;font-size:15px}
+.inbox-riga .da{font-weight:800}
+.inbox-riga .ogg{grid-column:1;color:var(--ink-soft)}
+.inbox-riga small{grid-row:1;grid-column:2;color:var(--ink-soft)}
+.mail-testa{display:flex;justify-content:space-between;align-items:center}
+.mail-corpo h3{margin:6px 0}
 .mail-bg{display:flex;align-items:center;justify-content:center}
 .mail-busta{font-size:110px;position:relative;animation:mailvola 1.1s cubic-bezier(.2,.9,.3,1.25) both, mailscuoti .35s .95s 2}
 .mail-busta .mail-badge{position:absolute;top:6px;right:-6px;background:#e0457b;color:#fff;font-size:26px;border-radius:999px;padding:2px 12px;border:3px solid #fff}
@@ -753,6 +767,7 @@ body.promo-sfoca #scene .diorama-tela{filter:blur(5px) saturate(1.1);transition:
   </div>
   <div class="promo-nero" id="promo-nero"></div>
 </div>
+<button class="posta-btn hidden" id="btn-posta" title="La tua posta">📬<span>Posta</span><b id="posta-n">0</b></button>
 <div id="modal-root"></div>
 <div id="toast-root"></div>
 <img id="logo-scuola" src="@DATA:assets/logo-scuola.jpg@" alt="" hidden>
@@ -1258,6 +1273,7 @@ function progBase(){ return { prezzo:CONFIG.prezzoBase, produzione:0, regole:[] 
 const SCREENS = ['welcome','program','sim','results','board'];
 function show(name){
   SCREENS.forEach(s => $('#scr-'+s).classList.toggle('hidden', s!==name));
+  if($('#btn-posta')) $('#btn-posta').classList.toggle('fuori', !['program','sim'].includes(name));
   window.scrollTo(0,0);
   aggiornaTopbar();
 }
@@ -1486,7 +1502,8 @@ function vaiAlGioco(){
   S.mode = 'game';
   S.sfida = { fase:0, giorno:1, stato:statoIniziale(), giorni:[] };
   S.prog.regole = [];                                  // la sfida parte senza regole: si scrivono per i prossimi 3 giorni
-  renderFase(); renderRegole();
+  S.posta = (S.posta || []).filter(m => m.da === MITTENTI.tutorial.da);
+  renderFase(); renderRegole(); aggiornaPosta();
 }
 // il turno da giocare: 3 giorni (mai oltre la fine della fase)
 // i conti della gelateria, in basso nel primo blocco: quanto si guadagna e quanto si spende
@@ -1603,7 +1620,7 @@ function bloccoTarget(r){
 async function iniziaTutorial(){
   S.mode = 'tutorial';
   S.prog = progBase();
-  S.tut.giorno = 0; S.tut.meteo = [];
+  S.tut.giorno = 0; S.tut.meteo = []; S.posta = [];
   S.tut.stato = statoIniziale({ magazzino:CONFIG.tutorial.magazzino, cassa:CONFIG.tutorial.cassa });
   await introPanoramica();                           // prima una panoramica lenta della città e di una giornata
   show('program');
@@ -1720,23 +1737,65 @@ async function animaRadio(giorni, conTemp){
   await new Promise(r => { $('#radio-ok').onclick = r; });
   ov.classList.add('hidden'); dati.innerHTML = '';
 }
-// 📧 l'animazione della mail che arriva: la busta vola, suona, si apre e diventa una finestrella col messaggio
-async function arrivaMail(){
+// 📧 LA POSTA: ogni novità e ogni evento arriva come una mail. La busta vola, suona, si apre e diventa una finestrella.
+//    Se ne arrivano più insieme si aprono una dopo l'altra (il bollino dice quante ne restano). Tutte restano nella casella 📬.
+const MITTENTI = {
+  tutorial:    { da:'🤖 Il robot della gelateria', oggetto:'Da domani si fa sul serio!' },
+  fase1:       { da:'📅 Ufficio turistico di Todi', oggetto:'Nel weekend arriva più gente!' },
+  fase2:       { da:'🌡️ Stazione meteo di Todi', oggetto:'Da oggi vi mando anche la temperatura' },
+  fase3:       { da:'💼 Il commercialista della gelateria', oggetto:'Ora puoi decidere il prezzo del cono' },
+  fase4:       { da:'📡 Stazione meteo di Todi', oggetto:'GUASTO: niente previsioni per 3 giorni!' },
+  gara:        { da:'🏃 Prof. di Educazione fisica', oggetto:'Giochi studenteschi: gara a Todi!' },
+  concorrenza: { da:'📈 Prof. di Economia politica', oggetto:'Attenzione: apre la Gelateria Rivale' },
+  turisti:     { da:'🚌 Agenzia viaggi di Todi', oggetto:'Arrivano i turisti inglesi e francesi' },
+  asl:         { da:'⚖️ ASL Umbria – Ufficio controlli', oggetto:'Avviso di controllo sugli sprechi' }
+};
+function nuovaMail(chi, html, giorno){ const m = { ...MITTENTI[chi], html, giorno }; (S.posta ??= []).push(m); aggiornaPosta(); return m; }
+// mostra le mail una dopo l'altra (si apre la successiva quando si chiude la precedente)
+async function mostraMail(lista){
   const root = $('#modal-root');
-  root.innerHTML = `<div class="modal-bg mail-bg"><div class="mail-busta">✉️<b class="mail-badge">1</b></div>
-    <div class="modal mail-fin hidden"><div class="mail-testa"><span>📧 Nuovo messaggio</span></div>
-      <div class="mail-campi"><div><b>Da:</b> 🤖 Il robot della gelateria</div><div><b>Oggetto:</b> Da domani si fa sul serio!</div></div>
-      <div class="mail-corpo"><p>Ciao ${esc(S.nick)}! Da domani si gioca come nel <b>gioco vero</b>: un <b>round da 3 giorni</b> di fila.</p>
-      <p>Riceverai il meteo dei <b>prossimi 3 giorni</b> e dovrai scrivere le regole per <b>tutti e 3</b>, prima di avviare. Io userò le stesse regole ogni sera.</p></div>
-      <div class="res-actions" style="margin-top:12px"><button class="btn big mint" id="mail-ok">Ho capito! ▶</button></div></div></div>`;
-  const letto = new Promise(r => { $('#mail-ok').onclick = r; });
-  Suoni.mail();
-  await sleepReale(1500);
-  root.querySelector('.mail-busta').classList.add('apri');
-  await sleepReale(450);
-  root.querySelector('.mail-busta').remove(); root.querySelector('.mail-fin').classList.remove('hidden');
-  await letto;
-  root.innerHTML = '';
+  for(let i = 0; i < lista.length; i++){
+    const m = lista[i];
+    root.innerHTML = `<div class="modal-bg mail-bg"><div class="mail-busta">✉️<b class="mail-badge">${lista.length - i}</b></div>
+      <div class="modal mail-fin hidden">${finestraMail(m)}
+        <div class="res-actions" style="margin-top:12px"><button class="btn big mint" id="mail-ok">${i < lista.length - 1 ? 'Prossima mail ✉️' : 'Ho capito! ▶'}</button></div></div></div>`;
+    const letto = new Promise(r => { $('#mail-ok').onclick = r; });
+    Suoni.mail();
+    await sleepReale(i ? 900 : 1500);
+    root.querySelector('.mail-busta').classList.add('apri');
+    await sleepReale(450);
+    root.querySelector('.mail-busta').remove(); root.querySelector('.mail-fin').classList.remove('hidden');
+    await letto;
+    m.letta = true;
+  }
+  root.innerHTML = ''; aggiornaPosta();
+}
+const finestraMail = m => `<div class="mail-testa"><span>📧 ${m.letta ? 'Messaggio' : 'Nuovo messaggio'}</span>${m.giorno ? `<small>giorno ${m.giorno}</small>` : ''}</div>
+  <div class="mail-campi"><div><b>Da:</b> ${m.da}</div><div><b>Oggetto:</b> ${m.oggetto}</div></div>
+  <div class="mail-corpo">${m.html}</div>`;
+// il pulsante della casella di posta, sempre sulla destra
+function aggiornaPosta(){
+  const P = S.posta || [], b = $('#btn-posta');
+  b.classList.toggle('hidden', !P.length || !['tutorial','game'].includes(S.mode));
+  $('#posta-n').textContent = P.length;
+}
+function apriPosta(){
+  const root = $('#modal-root'), P = (S.posta || []).slice().reverse();
+  root.innerHTML = `<div class="modal-bg"><div class="modal inbox"><h3>📬 La tua posta</h3>
+    <div class="inbox-lista">${P.map((m, i) => `<button class="inbox-riga" data-i="${i}"><span class="da">${m.da}</span><span class="ogg">${m.oggetto}</span>${m.giorno ? `<small>giorno ${m.giorno}</small>` : ''}</button>`).join('')}</div>
+    <div class="res-actions" style="margin-top:12px"><button class="btn big mint" id="inbox-chiudi">Chiudi</button></div></div></div>`;
+  $('#inbox-chiudi').onclick = () => { root.innerHTML = ''; };
+  root.querySelectorAll('.inbox-riga').forEach(r => r.onclick = () => {
+    const m = P[+r.dataset.i];
+    root.innerHTML = `<div class="modal-bg"><div class="modal mail-fin">${finestraMail(m)}
+      <div class="res-actions" style="margin-top:12px"><button class="btn big" id="inbox-torna">◀ Tutta la posta</button><button class="btn big mint" id="inbox-chiudi2">Chiudi</button></div></div></div>`;
+    $('#inbox-torna').onclick = apriPosta; $('#inbox-chiudi2').onclick = () => { root.innerHTML = ''; };
+  });
+}
+$('#btn-posta').onclick = apriPosta;
+async function arrivaMail(){                         // la mail del tutorial: da domani un round da 3 giorni
+  await mostraMail([nuovaMail('tutorial', `<p>Ciao ${esc(S.nick)}! Da domani si gioca come nel <b>gioco vero</b>: un <b>round da 3 giorni</b> di fila.</p>
+    <p>Riceverai il meteo dei <b>prossimi 3 giorni</b> e dovrai scrivere le regole per <b>tutti e 3</b>, prima di avviare. Io userò le stesse regole ogni sera.</p>`, 2)]);
 }
 const sleepReale = ms => new Promise(r => setTimeout(r, ms));
 function pulisciErroreCoach(){ const e = $('#coach-err'); if(e) e.classList.add('hidden'); }
@@ -2540,12 +2599,15 @@ const ANNUNCI = {
     <div class="materia"><h4>⚖️ Diritto al SIA</h4><p>Si studiano le <b>leggi</b>: le regole che valgono per tutti, anche per le aziende (igiene, contratti, lavoro). Il tuo robot segue le tue regole… ma la gelateria deve seguire anche quelle della legge!</p></div>`
 };
 // nel gestionale, all'inizio di un turno: gli annunci degli eventi in arrivo (una volta sola)
-async function annunciNelGestionale(oggi){
+function annunciNelGestionale(oggi){
+  const nuove = [];
   for(const id of ['gara','concorrenza','turisti','asl']){
     if(EV[id].annuncio > oggi || (S.annunci || []).includes(id)) continue;
-    await modal(`<div class="eventi-tit">📣 EVENTI</div>${ANNUNCI[id](oggi)}`, [{t:'Ho capito! ▶', cls:'mint'}]);
-    (S.annunci ??= []).push(id); salvaGiocatore(); renderFase();
+    nuove.push(nuovaMail(id, ANNUNCI[id](oggi).replace(/^\s*<div class="ic">[^<]*<\/div>/, ''), oggi));
+    (S.annunci ??= []).push(id);
   }
+  if(nuove.length){ salvaGiocatore(); renderFase(); }
+  return nuove;
 }
 // durante la simulazione: solo avvisi brevi che non fermano il gioco
 async function eventiDelGiorno(d){
@@ -2603,8 +2665,11 @@ async function avviaSfida(){
       ${esitoASL(sim.giorni)}
       ${nuovaFase ? '' : `<p style="margin-top:12px">Le regole di questi giorni sono state <b>cancellate</b>: guarda il meteo e scrivi quelle per i prossimi 3 giorni!</p>`}`, [{t:'Avanti ▶', cls:'mint'}]);
     // schermata 2: EVENTI, la novità che arriva con il nuovo round
-    if(nuovaFase) await modal(`<div class="eventi-tit">📣 EVENTI</div><h3>🆕 ${N.titolo}</h3><p>${N.testo}</p>${es}`, [{t:'Ho capito! ▶', cls:'mint'}]);
-    await annunciNelGestionale(sf.giorno);                // gli eventi delle materie: si annunciano qui, nel gestionale
+    // le novità e gli eventi delle materie arrivano come mail, una dopo l'altra
+    const posta = [];
+    if(nuovaFase) posta.push(nuovaMail('fase' + sf.fase, `<h3>🆕 ${N.titolo}</h3><p>${N.testo}</p>${es}`, sf.giorno));
+    posta.push(...annunciNelGestionale(sf.giorno));
+    if(posta.length) await mostraMail(posta);
     return;
   }
   // fine dei 30 giorni

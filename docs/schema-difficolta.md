@@ -86,13 +86,29 @@ Nel gestionale, sotto "Partiamo!", il riquadro **📝 Ricorda** dice quanto vale
 
 Alla fine di ogni round di 3 giorni compaiono due schermate:
 1. **i risultati**: guadagno, coni venduti, clienti persi, coni buttati, il conto voce per voce: soldi fatti con i coni, costi per preparare i coni, affitto (più la multa, se c'è) e guadagno ed eventuale esito del controllo ASL;
-2. **📣 EVENTI**: la novità del nuovo round (per esempio il weekend). Con la stessa intestazione compaiono anche gli annunci delle altre materie.
+2. **le mail**: la novità del nuovo round (per esempio il weekend) e gli annunci delle altre materie, una dopo l'altra.
 
 **Quanti clienti:** ogni cliente compra un cono. In un giorno normale di sole vengono **20–30 persone** (di più col caldo sopra i 30 °C e nel weekend: +30%), con le nuvole circa 12–18, con la pioggia circa 4–8. Magazzino automatico: 10 kg all'inizio (1 kg = 10 coni), poi il fornitore lo riempie ogni notte fino a 25 kg (250 coni). Affitto 15 al giorno, ingredienti 0,80 a cono, prezzo normale 2,50 Einaudi.
 
 ---
 
 ## 4. Gli eventi delle altre materie del corso SIA
+
+**Tutte le novità e gli eventi arrivano come email** (busta che vola, «din-don», si apre la finestrella). Se ne arrivano più nello stesso giorno si aprono una dopo l'altra (il bollino sulla busta dice quante ne restano, il pulsante dice «Prossima mail ✉️»). Sulla destra c'è sempre il pulsante **📬 Posta** con tutte le mail ricevute: si aprono e si rileggono.
+
+| Mail | Da | Oggetto |
+|---|---|---|
+| Tutorial, dopo il giorno 1 | 🤖 Il robot della gelateria | Da domani si fa sul serio! |
+| Weekend (giorno 4) | 📅 Ufficio turistico di Todi | Nel weekend arriva più gente! |
+| Temperatura (giorno 7) | 🌡️ Stazione meteo di Todi | Da oggi vi mando anche la temperatura |
+| Prezzo (giorno 10) | 💼 Il commercialista della gelateria | Ora puoi decidere il prezzo del cono |
+| Stazione rotta (giorno 28) | 📡 Stazione meteo di Todi | GUASTO: niente previsioni per 3 giorni! |
+| Gara (giorno 7) | 🏃 Prof. di Educazione fisica | Giochi studenteschi: gara a Todi! |
+| Rivale (giorno 13) | 📈 Prof. di Economia politica | Attenzione: apre la Gelateria Rivale |
+| Turisti (giorno 16) | 🚌 Agenzia viaggi di Todi | Arrivano i turisti inglesi e francesi |
+| ASL (giorno 19) | ⚖️ ASL Umbria – Ufficio controlli | Avviso di controllo sugli sprechi |
+
+Mittenti e oggetti si cambiano in `MITTENTI` in `src/index.html`.
 
 Ogni evento è **annunciato nel gestionale**, all'inizio di un turno, e accade **sempre in un giorno successivo**, così il giocatore fa in tempo a scrivere le regole. Da quel momento c'è l'avviso con il conto alla rovescia (gli avvisi sono in ordine di arrivo: in alto quello che arriva prima); durante la simulazione compaiono solo avvisi brevi.
 
