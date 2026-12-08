@@ -329,6 +329,24 @@ select,input{font-family:inherit}
 .doppi{margin:8px 0 0;background:#fff1d6;border:2px solid var(--orange);border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}
 .stima{margin-top:10px;font-size:15px;padding:7px 14px}
 .stima-righe{display:flex;flex-direction:column;gap:8px;font-size:20px;margin:10px auto;text-align:left;max-width:340px}
+.parte .decidi.fasce{display:flex;flex-direction:column;gap:4px}
+.parte .decidi.fasce div{font-size:16px;line-height:1.25}
+.tut-sai ul{margin:4px 0 0;padding-left:18px}
+.tut-giorni{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.tut-giorno{display:flex;flex-direction:column;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 8px;font-weight:800;font-size:13px}
+.tut-giorno .ic{font-size:30px}
+.mail-bg{display:flex;align-items:center;justify-content:center}
+.mail-busta{font-size:110px;position:relative;animation:mailvola 1.1s cubic-bezier(.2,.9,.3,1.25) both, mailscuoti .35s .95s 2}
+.mail-busta .mail-badge{position:absolute;top:6px;right:-6px;background:#e0457b;color:#fff;font-size:26px;border-radius:999px;padding:2px 12px;border:3px solid #fff}
+.mail-busta.apri{animation:mailapri .45s ease-in forwards}
+@keyframes mailvola{0%{transform:translate(60vw,-60vh) rotate(25deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@keyframes mailscuoti{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes mailapri{to{transform:scale(2.4);opacity:0}}
+.mail-fin{animation:popin .35s;text-align:left;padding:0;overflow:hidden;max-width:520px}
+.mail-testa{background:#33586c;color:#fff;font-weight:800;padding:10px 16px}
+.mail-campi{padding:10px 16px;border-bottom:2px dashed var(--tint-line);font-size:15px;line-height:1.5}
+.mail-corpo{padding:6px 16px 0}
+.mail-fin .res-actions{padding:0 16px 16px}
 .tut-sai{margin:8px 0 0;background:#fff6dc;border-radius:10px;padding:6px 10px;font-size:15px}
 .come-conta small{font-size:13px;color:var(--ink-soft);font-weight:700}
 .mini-rules li.conto{margin-top:6px;background:#eef5f8;border-radius:10px;padding:5px 8px;list-style:none;font-size:14px}
@@ -834,9 +852,10 @@ const CONFIG = {
   tutorial: {
     magazzino: 10, cassa: 0,
     giorni: [
-      { meteo: 'sole',     temp: 31, clienti: 25, dow: 0 },
-      { meteo: 'pioggia',  temp: 19, clienti: 5,  dow: 1 },
-      { meteo: 'nuvoloso', temp: 25, clienti: 15, dow: 2 }
+      { meteo: 'sole',     temp: 31, clienti: 25, dow: 0 },      // giorno 1, da solo
+      { meteo: 'nuvoloso', temp: 25, clienti: 15, dow: 1 },      // giorni 2-4: un round da 3 giorni, come nel gioco vero
+      { meteo: 'pioggia',  temp: 19, clienti: 5,  dow: 2 },
+      { meteo: 'sole',     temp: 30, clienti: 25, dow: 3 }
     ]
   }
 };
@@ -1542,7 +1561,7 @@ async function controllaPrima(){
 }
 $('#btn-run').onclick = async ()=>{
   if(S.mode==='tutorial' && !(S.tut.meteo || [])[S.tut.giorno]){     // prima si guarda il meteo (parte A)
-    const e = $('#coach-err'); e.textContent = '📡 Prima premi «Ricevi dati meteo» per sapere che tempo farà domani.'; e.classList.remove('hidden');
+    const e = $('#coach-err'); e.textContent = TUT[S.tut.giorno].giorni.length > 1 ? '📡 Prima premi «Ricevi dati meteo» per sapere che tempo farà nei prossimi 3 giorni.' : '📡 Prima premi «Ricevi dati meteo» per sapere che tempo farà domani.'; e.classList.remove('hidden');
     $('#btn-meteo').classList.add('pulse'); return;
   }
   if(!(await controllaPrima())) return;
@@ -1556,26 +1575,23 @@ $('#btn-run').onclick = async ()=>{
    ===================================================================== */
 // il tutorial: 3 giorni, una regola sul meteo al giorno. Il magazzino lo riempie il fornitore da solo.
 // Il primo passo del gestionale è diviso in tre parti: A guarda il meteo · B decidi cosa fare · C insegna al robot
+// il tutorial ha due passi: il giorno 1 (sole) da solo, poi un round da 3 giorni (giorni 2-4) come nel gioco vero
+const FASCE = { sole:'☀️ SOLE = tra 20 e 30 CLIENTI', nuvoloso:'⛅ NUVOLO = tra 10 e 20 CLIENTI', pioggia:'🌧️ PIOGGIA = tra 1 e 10 CLIENTI' };
+const CONI_TUT = { sole:25, nuvoloso:15, pioggia:5 };
+const regolaTut = m => ({ c:'meteo', cv:m, a:'produci', av:CONI_TUT[m] });
 const TUT = [
-  { target:{ c:'meteo', cv:'sole', a:'produci', av:25 },
-    decidi: () => `☀️ SOLE = tra 20 e 30 CLIENTI`,
-    check(d, prog){ const ok = d.fired.some(i=>prog.regole[i].c==='meteo' && prog.regole[i].cv==='sole');
-      if(!ok) return 'Manca la regola SE ☁️ meteo è ☀️ sole. Premi ➕ Aggiungi regola (o ✨ Aiutami).';
-      if(d.obiettivo < 20) return 'La regola c\'è, ma i coni sono pochi: prova 25 coni!';
-      return null; } },
-  { target:{ c:'meteo', cv:'pioggia', a:'produci', av:5 },
-    decidi: () => `🌧️ PIOGGIA = tra 1 e 10 CLIENTI`,
-    check(d, prog){ const ok = d.fired.some(i=>prog.regole[i].c==='meteo' && prog.regole[i].cv==='pioggia');
-      if(!ok) return 'Manca la regola SE ☁️ meteo è 🌧️ pioggia.';
-      if(d.avanzati > 3) return 'La regola c\'è, ma produci troppo: con la pioggia arrivano pochi clienti. Prova 5 coni.';
-      return null; } },
-  { target:{ c:'meteo', cv:'nuvoloso', a:'produci', av:15 },
-    decidi: () => `⛅ NUVOLO = tra 10 e 20 CLIENTI`,
-    check(d, prog){ const ok = d.fired.some(i=>prog.regole[i].c==='meteo' && prog.regole[i].cv==='nuvoloso');
-      if(!ok) return 'Manca la regola SE ☁️ meteo è ⛅ nuvoloso.';
-      if(d.persi > 3 || d.avanzati > 5) return 'Quasi! Con le nuvole arriva una via di mezzo: prova 15 coni.';
-      return null; } }
+  { giorni:[0], target:[regolaTut('sole')] },
+  { giorni:[1, 2, 3], target:[regolaTut('nuvoloso'), regolaTut('pioggia')] }
 ];
+// il controllo di un giorno: c'è la regola per quel meteo, e i coni vanno bene?
+function controllaGiornoTut(d, prog){
+  const nome = { sole:'☀️ sole', nuvoloso:'⛅ nuvoloso', pioggia:'🌧️ pioggia' }[d.meteo];
+  const ok = d.fired.some(i => prog.regole[i].c === 'meteo' && prog.regole[i].cv === d.meteo);
+  if(!ok) return `Giorno ${d.n}: manca la regola SE ☁️ meteo è ${nome}. Premi ➕ Aggiungi regola (o ✨ Aiutami).`;
+  if(d.persi > 3) return `Giorno ${d.n} (${nome}): la regola c'è, ma i coni sono pochi. Prova ${CONI_TUT[d.meteo]} coni!`;
+  if(d.avanzati > 3) return `Giorno ${d.n} (${nome}): la regola c'è, ma produci troppo. Prova ${CONI_TUT[d.meteo]} coni.`;
+  return null;
+}
 // frecce colorate: su = più clienti (verde), giù = meno clienti (rossa)
 const freccia = verso => verso === 'su'
   ? '<svg class="freccia" viewBox="0 0 24 32" aria-label="più"><path d="M12 2 L22 14 H15.5 V30 H8.5 V14 H2 Z" fill="#2e9e5b" stroke="#1d6b3c" stroke-width="2" stroke-linejoin="round"/></svg>'
@@ -1594,7 +1610,7 @@ async function iniziaTutorial(){
   renderTutorial();
   await modal(`<div class="ic">🍦🤖</div><h3>Ciao ${esc(S.nick)}!</h3>
     <p>La tua gelateria è <b>automatica</b>: un <b>robot</b> prepara ogni <b>notte</b> i coni gelato per il giorno dopo.</p>
-    <p>Tu gli scrivi le <b>regole</b>. Facciamo una prova di <b>3 giorni</b> insieme!</p>
+    <p>Tu gli scrivi le <b>regole</b>. Facciamo una prova insieme: prima <b>1 giorno</b>, poi un <b>round da 3 giorni</b>!</p>
     <p class="moneta-intro"><i class="ei"></i> In questo gioco si paga in <b>Einaudi</b>, la moneta d'oro con la sagoma del <b>Tempio della Consolazione</b> di Todi.</p>`, [{t:'Iniziamo! ▶'}]);
   await modal(`<div class="ic">🤖</div><h3>Le regole</h3>
     <p>Una regola dice: <b>SE</b> succede qualcosa, <b>ALLORA</b> il robot fa qualcosa.</p>
@@ -1606,31 +1622,38 @@ async function iniziaTutorial(){
 }
 function renderTutorial(){
   salvaSessione();
-  const k = S.tut.giorno, T = TUT[k], g = S.tut.giorni[k], ricevuto = !!(S.tut.meteo || [])[k];
+  const k = S.tut.giorno, T = TUT[k], gg = T.giorni.map(i => S.tut.giorni[i]), ricevuto = !!(S.tut.meteo || [])[k], round = gg.length > 1;
   $('#card-fact').classList.add('hidden'); $('#scr-program').classList.remove('gioco');
   $('#forecast-box').innerHTML = '';
   const coach = $('#coach');
   coach.classList.remove('hidden');
+  const giornoMini = g => `<div class="tut-giorno"><small>${GIORNI_SETT[g.dow]} ${g.n}</small><span class="ic">${METEO[g.meteo].ic}</span>${METEO[g.meteo].nome}</div>`;
   coach.innerHTML = `<div class="abc">
     <div class="parte ${ricevuto ? '' : 'attiva'}">
       <h3><span class="lettera">A</span> Guarda il meteo</h3>
       ${ricevuto
-        ? `<div class="previsione"><span class="ic">${METEO[g.meteo].ic}</span><div>Domani (giorno ${k+1} di 3):<br>${METEO[g.meteo].nome}</div></div>
-           <button class="riguarda" id="btn-meteo">📡 Ricevi di nuovo i dati</button>`
-        : `<p>Che tempo farà domani? Chiedilo alla stazione meteo!</p>
+        ? (round ? `<div class="tut-giorni">${gg.map(giornoMini).join('')}</div>`
+                 : `<div class="previsione"><span class="ic">${METEO[gg[0].meteo].ic}</span><div>Domani (giorno 1):<br>${METEO[gg[0].meteo].nome}</div></div>`)
+          + `<button class="riguarda" id="btn-meteo">📡 Ricevi di nuovo i dati</button>`
+        : `<p>${round ? 'Che tempo farà nei <b>prossimi 3 giorni</b>?' : 'Che tempo farà domani?'} Chiedilo alla stazione meteo!</p>
            <button class="btn sky btn-meteo" id="btn-meteo">📡 Ricevi dati meteo</button>`}
     </div>
     <div class="parte ${ricevuto ? 'attiva' : 'bloccata'}">
       <h3><span class="lettera">B</span> Decidi cosa fare</h3>
-      <div class="decidi"><small>Domani:</small>${T.decidi(freccia)}</div>
-      <p class="tut-sai">Dato che questo è un <b>tutorial</b>, sai che domani arriveranno <b>${CONFIG.tutorial.giorni[k].clienti} clienti</b>.</p>
+      ${round
+        ? `<div class="decidi fasce">${['sole','nuvoloso','pioggia'].map(m => `<div>${FASCE[m]}</div>`).join('')}</div>
+           <div class="tut-sai">Dato che questo è un <b>tutorial</b>, sai quanti clienti arriveranno:<ul>${gg.map(g => `<li>giorno ${g.n} ${METEO[g.meteo].ic} → <b>${g.clientiFissi} clienti</b></li>`).join('')}</ul></div>`
+        : `<div class="decidi"><small>Domani:</small>${FASCE[gg[0].meteo]}</div>
+           <p class="tut-sai">Dato che questo è un <b>tutorial</b>, sai che domani arriveranno <b>${gg[0].clientiFissi} clienti</b>.</p>`}
       <div class="lucchetto">🔒 Prima ricevi i dati meteo</div>
     </div>
     <div class="parte ${ricevuto ? 'attiva' : 'bloccata'}">
       <h3><span class="lettera">C</span> Insegna al robot</h3>
-      <p><span class="robot">🤖</span> Il robot preparerà i coni gelato già pronti per essere venduti. Ma tu gli devi dire <b>quanti coni preparare</b>, il giorno prima per il giorno dopo.</p>
-      <div>Insegnagli cosa fare con questa regola:</div>
-      <div class="target">${bloccoTarget(T.target)}</div>
+      ${round
+        ? `<p><span class="robot">🤖</span> Il robot userà le <b>stesse regole</b> per tutti e 3 i giorni. La regola del sole ce l'hai già: aggiungi quelle per le nuvole e per la pioggia.</p>`
+        : `<p><span class="robot">🤖</span> Il robot preparerà i coni gelato già pronti per essere venduti. Ma tu gli devi dire <b>quanti coni preparare</b>, il giorno prima per il giorno dopo.</p>`}
+      <div>${round ? 'Insegnagli cosa fare con queste regole:' : 'Insegnagli cosa fare con questa regola:'}</div>
+      ${T.target.map(t => `<div class="target">${bloccoTarget(t)}</div>`).join('')}
       <div class="lucchetto">🔒 Prima ricevi i dati meteo</div>
     </div>
   </div>`;
@@ -1638,24 +1661,25 @@ function renderTutorial(){
   $('#btn-help').classList.remove('hidden');
   $('#btn-help').disabled = !ricevuto;
   $('#start-chips').innerHTML = ''; $('#conti-box').classList.add('hidden');
-  $('#btn-run').textContent = `▶ AVVIA GIORNO ${k+1}`;
+  $('#btn-run').textContent = round ? `▶ AVVIA GIORNI ${gg[0].n}–${gg[gg.length-1].n}` : `▶ AVVIA GIORNO ${gg[0].n}`;
   $('#btn-add').classList.toggle('pulse', ricevuto);
   pulisciErroreCoach();
   renderRegole();
 }
 $('#btn-help').onclick = ()=>{
   if(S.mode !== 'tutorial') return;
-  const t = TUT[S.tut.giorno].target;
-  const idx = S.prog.regole.findIndex(r => r.c===t.c && r.cv===t.cv);
-  if(idx >= 0) S.prog.regole[idx] = { ...t, op:t.op||'>' };
-  else S.prog.regole.push({ ...t, op:t.op||'>' });
+  for(const t of [regolaTut('sole'), ...TUT[S.tut.giorno].target]){
+    const idx = S.prog.regole.findIndex(r => r.c===t.c && r.cv===t.cv);
+    if(idx >= 0) S.prog.regole[idx] = { ...t, op:t.op||'>' };
+    else S.prog.regole.push({ ...t, op:t.op||'>' });
+  }
   $('#btn-add').classList.remove('pulse');
   renderRegole(); salvaGiocatore(); pulisciErroreCoach();
 };
 // A · la ricezione dei dati meteo: l'antenna manda onde, arrivano i numeri, sullo schermo compare la previsione
 async function riceviMeteo(){
   const k = S.tut.giorno;
-  await animaRadio([S.tut.giorni[k]], false);
+  await animaRadio(TUT[k].giorni.map(i => S.tut.giorni[i]), false);
   (S.tut.meteo ??= [])[k] = true;
   renderTutorial();
 }
@@ -1696,39 +1720,62 @@ async function animaRadio(giorni, conTemp){
   await new Promise(r => { $('#radio-ok').onclick = r; });
   ov.classList.add('hidden'); dati.innerHTML = '';
 }
+// 📧 l'animazione della mail che arriva: la busta vola, suona, si apre e diventa una finestrella col messaggio
+async function arrivaMail(){
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="modal-bg mail-bg"><div class="mail-busta">✉️<b class="mail-badge">1</b></div>
+    <div class="modal mail-fin hidden"><div class="mail-testa"><span>📧 Nuovo messaggio</span></div>
+      <div class="mail-campi"><div><b>Da:</b> 🤖 Il robot della gelateria</div><div><b>Oggetto:</b> Da domani si fa sul serio!</div></div>
+      <div class="mail-corpo"><p>Ciao ${esc(S.nick)}! Da domani si gioca come nel <b>gioco vero</b>: un <b>round da 3 giorni</b> di fila.</p>
+      <p>Riceverai il meteo dei <b>prossimi 3 giorni</b> e dovrai scrivere le regole per <b>tutti e 3</b>, prima di avviare. Io userò le stesse regole ogni sera.</p></div>
+      <div class="res-actions" style="margin-top:12px"><button class="btn big mint" id="mail-ok">Ho capito! ▶</button></div></div></div>`;
+  const letto = new Promise(r => { $('#mail-ok').onclick = r; });
+  Suoni.mail();
+  await sleepReale(1500);
+  root.querySelector('.mail-busta').classList.add('apri');
+  await sleepReale(450);
+  root.querySelector('.mail-busta').remove(); root.querySelector('.mail-fin').classList.remove('hidden');
+  await letto;
+  root.innerHTML = '';
+}
+const sleepReale = ms => new Promise(r => setTimeout(r, ms));
 function pulisciErroreCoach(){ const e = $('#coach-err'); if(e) e.classList.add('hidden'); }
 async function avviaGiornoTutorial(){
-  const k = S.tut.giorno, T = TUT[k], g = S.tut.giorni[k];
-  const prova = simula(S.prog, [g], S.tut.stato, { auto:true, affitto:0 });
-  const err = T.check(prova.giorni[0], S.prog);
+  const k = S.tut.giorno, T = TUT[k], gg = T.giorni.map(i => S.tut.giorni[i]);
+  const prova = simula(S.prog, gg, S.tut.stato, { auto:true, affitto:0 });
+  const err = prova.giorni.map(d => controllaGiornoTut(d, S.prog)).find(x => x);
   if(err){
     const e = $('#coach-err'); e.textContent = '🙈 ' + err; e.classList.remove('hidden');
     $('#card-rules').classList.remove('shake'); void $('#card-rules').offsetWidth; $('#card-rules').classList.add('shake');
     return;
   }
-  // cosa sarebbe successo senza la nuova regola?
-  const senza = { ...S.prog, regole: S.prog.regole.filter(r => !(r.c===T.target.c && r.cv===T.target.cv)) };
-  const d0 = simula(senza, [g], S.tut.stato, { auto:true, affitto:0 }).giorni[0];
-  const d = prova.giorni[0];
   await animaSimulazione(prova, { tutorial:true, giorniVisibili:S.tut.giorni.length, tuttiGiorni:S.tut.giorni, vedi:{ temp:false, magazzino:false, prezzo:false } });
   S.tut.stato = prova.stato; salvaSessione();
   let html;
-  if(k===0) html = `<div class="ic">😋</div><h3>Giorno 1: fatto!</h3>
+  if(k === 0){
+    // cosa sarebbe successo senza la regola?
+    const d = prova.giorni[0], d0 = simula(progBase(), gg, S.tut.stato, { auto:true, affitto:0 }).giorni[0];
+    html = `<div class="ic">😋</div><h3>Giorno 1: fatto!</h3>
      <div class="stats"><span>👥 ${d.clienti} clienti</span><span>🍦 ${d.venduti} venduti</span><span>🗑️ ${d.avanzati} avanzati</span><span class="${d.profitto>=0?'pos':'neg'}">${eurS(d.profitto)}</span></div>
      <p>Senza la regola il robot non avrebbe fatto coni e avresti perso <b>${d0.persi} clienti</b>!</p>
      ${d.avanzati ? `<p>Sono avanzati <b>${d.avanzati} coni</b>: il gelato non si tiene per domani e si butta. Meglio qualcuno in più che clienti senza gelato… ma non troppi!</p>` : ''}
      <div class="card fact"><p>${FATTI.programmazione}</p></div>`;
-  else if(k===1) html = `<div class="ic">🌧️</div><h3>Giorno 2: fatto!</h3>
-     <div class="stats"><span>👥 ${d.clienti} clienti</span><span>🍦 ${d.venduti} venduti</span><span>🗑️ ${d.avanzati} buttati</span><span class="${d.profitto>=0?'pos':'neg'}">${eurS(d.profitto)}</span></div>
-     <p>Con la pioggia sono venuti solo <b>${d.clienti} clienti</b>. Se il robot avesse fatto ${TUT[0].target.av} coni come col sole, ne avresti buttati <b>${Math.max(0, TUT[0].target.av - d.clienti)}</b> (${eur(Math.max(0, TUT[0].target.av - d.clienti)*CONFIG.costoKg/CONFIG.coniPerKg,2)})!</p>
-     <div class="card fact"><p>${FATTI.spreco}</p></div>`;
-  else html = `<div class="ic">⛅</div><h3>Giorno 3: fatto!</h3>
-     <div class="stats"><span>🍦 ${d.venduti} venduti</span><span>😞 ${d.persi} persi</span><span>🗑️ ${d.avanzati} buttati</span><span class="${d.profitto>=0?'pos':'neg'}">${eurS(d.profitto)}</span></div>
-     <p>Ora il robot sa cosa fare con <b>ogni</b> tempo: ☀️ sole, ⛅ nuvole e 🌧️ pioggia!</p>
+  } else {
+    const T2 = prova.tot;
+    html = `<div class="ic">✅</div><h3>Giorni ${gg[0].n}–${gg[gg.length-1].n}: fatto!</h3>
+     <div class="stats"><span class="${T2.profitto>=0?'pos':'neg'}">${eurS(T2.profitto)}</span><span>🍦 ${T2.venduti} venduti</span><span>😞 ${T2.persi} persi</span><span>🗑️ ${T2.avanzati} buttati</span></div>
+     <div class="conto-round">${prova.giorni.map(d => `<div><span>Giorno ${d.n} ${METEO[d.meteo].ic} <small>(${d.clienti} clienti, ${d.prodotti} coni)</small></span><b>${d.avanzati ? `🗑️ ${d.avanzati} buttati` : d.persi ? `😞 ${d.persi} persi` : '👍 giusto!'}</b></div>`).join('')}</div>
+     <p style="margin-top:10px">Con la pioggia arrivano pochi clienti: se il robot avesse fatto ${CONI_TUT.sole} coni come col sole, ne avresti buttati <b>${CONI_TUT.sole - CONI_TUT.pioggia}</b>! Ora il robot sa cosa fare con <b>ogni</b> tempo: ☀️ sole, ⛅ nuvole e 🌧️ pioggia.</p>
      <div class="card fact"><p>${FATTI.automazione}</p></div>`;
+  }
   show('program');
-  await modal(html, [{t: k<2 ? 'Avanti ▶' : 'Avanti ▶'}]);
-  if(k < 2){ S.tut.giorno++; renderTutorial(); return; }
+  await modal(html, [{t:'Avanti ▶'}]);
+  if(k < TUT.length - 1){
+    S.tut.giorno++; renderTutorial();
+    await arrivaMail();                                // 📧 arriva una mail: da ora si gioca a round da 3 giorni
+    $('#btn-meteo').classList.add('pulse');
+    return;
+  }
   // fine tutorial
   S.tutorialFatto = true; salvaGiocatore();
   await modal(`<div class="ic">🏁</div><h3>Ora tocca a te!</h3>
@@ -2266,6 +2313,11 @@ const Suoni = (() => {
       tono(t, 1568, 0.55, 'triangle', 0.34); tono(t, 3136, 0.4, 'sine', 0.14);
       tono(t + 0.07, 2093, 0.6, 'triangle', 0.3); tono(t + 0.07, 4186, 0.35, 'sine', 0.1);
     },
+    // il «din-don» di una mail che arriva
+    mail(){
+      if(!pronto()) return; const t = ctx.currentTime + 0.05;
+      tono(t, 1318.5, 0.35, 'sine', 0.3); tono(t + 0.16, 987.8, 0.5, 'sine', 0.28);
+    },
     // la fanfara 8-bit quando parte un round
     avvio(){
       if(!pronto()) return; const t = ctx.currentTime + 0.03;
@@ -2715,14 +2767,14 @@ async function riprendiPartita(x){
   await provaGrafica();
   if(S.tutorialFatto){ vaiAlGioco(); return; }
   S.mode = 'tutorial';
-  S.tut.giorno = clamp(x.tutGiorno || 0, 0, 2);
+  S.tut.giorno = clamp(x.tutGiorno || 0, 0, TUT.length - 1);
   S.tut.stato = x.tutStato || statoIniziale({ magazzino:CONFIG.tutorial.magazzino, cassa:CONFIG.tutorial.cassa });
   show('program'); renderTutorial(); renderRegole();
 }
 (async ()=>{
   if(params.has('promo')) return;                    // la presentazione: niente partite da riprendere
   const x = leggiSessione(); if(!x) return;
-  const dove = (datiGiocatore(x.nick) || {}).tutorialFatto ? 'la tua sfida, con le tue regole' : `il tutorial, dal giorno ${clamp((x.tutGiorno||0)+1, 1, 3)}`;
+  const dove = (datiGiocatore(x.nick) || {}).tutorialFatto ? 'la tua sfida, con le tue regole' : `il tutorial, ${(x.tutGiorno||0) ? 'dal round dei giorni 2–4' : 'dal giorno 1'}`;
   const scelta = await modal(`<div class="ic">👋</div><h3>Bentornato, ${esc(x.nick)}!</h3>
     <p>C'è una partita in corso su questo computer. Vuoi riprendere <b>${dove}</b>?</p>`,
     [{t:'Riprendi ▶', cls:'mint'},{t:'Nuova partita', cls:'neutro'}]);

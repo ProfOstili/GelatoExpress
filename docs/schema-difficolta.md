@@ -25,7 +25,7 @@ Una giornata raccontata dalla camera, che scorre da sinistra a destra:
 
 ---
 
-## 2. Tutorial (3 giorni, meteo noto, clienti fissi)
+## 2. Tutorial (1 giorno + un round da 3 giorni, clienti fissi)
 
 **Ogni cliente compra un cono.** Nella città si vedono tutti i clienti: il contatore sul tetto si riempie all'alba (il robot ha lavorato di notte) e scende di uno per ogni cliente servito.
 
@@ -33,22 +33,19 @@ Il primo blocco del gestionale, **"Cosa c'è da fare?"**, è diviso in tre parti
 
 | Parte | Titolo | Cosa c'è |
 |---|---|---|
-| **A** | Guarda il meteo | Pulsante **📡 Ricevi dati meteo**: si apre una schermata con l'antenna che manda onde, i numeri 0/1 che viaggiano fino allo schermo e poi la previsione (es. ☀️ SOLE). |
-| **B** | Decidi cosa fare | Es. "Se domani c'è il ☀️ sole: arriveranno tantissimi clienti! Bisogna dire al robot cosa fare." |
-| **C** | Insegna al robot | "Il robot preparerà i coni gelato già pronti per essere venduti. Ma tu gli devi dire quanti coni preparare, il giorno prima per il giorno dopo." Sotto c'è la regola da copiare (blocchi giallo e azzurro). |
+| **A** | Guarda il meteo | Pulsante **📡 Ricevi dati meteo** con l'animazione dell'antenna; poi la previsione (1 giorno, o i 3 giorni del round). |
+| **B** | Decidi cosa fare | Le fasce di clienti del gioco vero (☀️ SOLE = tra 20 e 30 CLIENTI · ⛅ NUVOLO = tra 10 e 20 · 🌧️ PIOGGIA = tra 1 e 10) e sotto "Dato che questo è un **tutorial**, sai quanti clienti arriveranno". |
+| **C** | Insegna al robot | Le regole da copiare (blocchi giallo e azzurro). |
 
-Note:
-- B e C restano **chiuse con un lucchetto** finché non si ricevono i dati meteo.
-- Anche "AVVIA" chiede di ricevere prima i dati meteo.
-- Il pulsante **✨ Aiutami** è nel blocco 2 ("Regole del robot"), accanto a ➕ Aggiungi regola.
+B e C restano **chiuse con un lucchetto** finché non si ricevono i dati meteo; anche "AVVIA" lo chiede. Il pulsante **✨ Aiutami** è nel blocco 2 ("Regole del robot").
 
-Nel blocco **B** c'è quanti clienti arrivano di solito con quel tempo (gli stessi numeri del gioco vero) e, sotto, "Dato che questo è un **tutorial**, sai che domani arriveranno **N clienti**".
+| Passo | Giorni | Meteo e clienti | Regole da scrivere |
+|---|---|---|---|
+| 1 | 1 | ☀️ sole, 25 clienti | SE meteo è sole ALLORA produci **25** coni |
+| — | | 📧 **Arriva una mail** (la busta vola, suona, si apre): "Da domani si gioca come nel gioco vero: un round da 3 giorni. Riceverai il meteo dei prossimi 3 giorni e dovrai scrivere le regole per tutti e 3." | |
+| 2 | 2–4 (un round) | ⛅ nuvoloso 15 · 🌧️ pioggia 5 · ☀️ sole 25 | SE meteo è nuvoloso ALLORA produci **15** · SE meteo è pioggia ALLORA produci **5** (quella del sole c'è già) |
 
-| Giorno | Meteo | Blocco B | Clienti (fissi) | Regola da scrivere | Cosa impara |
-|---|---|---|---|---|---|
-| 1 | ☀️ sole | ☀️ SOLE = tra 20 e 30 CLIENTI | 25 | SE meteo è sole ALLORA produci **25** coni | senza regole il robot non fa niente |
-| 2 | 🌧️ pioggia | 🌧️ PIOGGIA = tra 1 e 10 CLIENTI | 5 | SE meteo è pioggia ALLORA produci **5** coni | con la pioggia vengono in pochi: con 25 coni ne avresti buttati 20 |
-| 3 | ⛅ nuvoloso | ⛅ NUVOLO = tra 10 e 20 CLIENTI | 15 | SE meteo è nuvoloso ALLORA produci **15** coni | serve una regola per ogni tempo |
+Nel blocco B del round compaiono **tutte e tre** le fasce di clienti e, sotto, i clienti di ogni giorno (giorno 2 ⛅ → 15, giorno 3 🌧️ → 5, giorno 4 ☀️ → 25). Alla fine del round c'è il riepilogo giorno per giorno.
 
 Nel tutorial non c'è l'affitto (si guadagna sempre qualcosa) e il magazzino si riempie da solo.
 Prima della sfida un messaggio avvisa che da ora **i clienti non sono più fissi**: cambiano ogni giorno (20–30 col sole, 10–20 col nuvolo, 1–10 con la pioggia).
